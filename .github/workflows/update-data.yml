@@ -3,7 +3,7 @@ name: Aktualizacja wyników
 # Trzy razy dziennie pobiera aktualne wyniki i zapisuje je w folderze data.
 # Lotto, Lotto Plus, Mini Lotto i Eurojackpot pochodzą z mbnet.com.pl,
 # Keno z multipasko.pl (1000 ostatnich losowań przy każdym pobraniu);
-# plik keno.csv rośnie z każdym uruchomieniem, do 20 000 losowań.
+# plik keno.csv rośnie z każdym uruchomieniem, bez limitu.
 on:
   schedule:
     - cron: '30 21 * * *'
@@ -37,7 +37,7 @@ jobs:
           import csv, io, json, os, sys, urllib.request, datetime
           from zoneinfo import ZoneInfo
           PATH = "data/keno.csv"
-          KEEP = 20000          # ile ostatnich losowań trzymać w pliku
+          KEEP = 10000000       # bez limitu: plik rośnie z każdym pobraniem
           HDR = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                                "(KHTML, like Gecko) Chrome/124.0 Safari/537.36",
                  "Accept": "*/*", "Accept-Language": "pl-PL,pl;q=0.9"}

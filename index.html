@@ -4,288 +4,361 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0a766f">
+<meta name="theme-color" content="#0d8466">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lotto">
 <title>Lotto Analizator</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
 <style>
-/* Układ: jedna kolumna jak biurko z kuponami. Nagłówek z wyborem gry, karta z ostatnimi wynikami, zakładki robocze. Liczby jako okrągłe kule w kolorach grup. */
+/* Układ: aplikacja jednokolumnowa. Przyklejony nagłówek z wyborem gry i nawigacją, karta najbliższego losowania, pod nią panel wybranej funkcji. Liczby jako kule, wszystko na kartach z dużym, czytelnym pismem. */
 :root{
-  --bg:#edf2f0;--surface:#ffffff;--surface2:#e2eae7;--fg:#13211f;--muted:#41555a;--line:#c7d3cf;
-  --accent:#0a766f;--accent-fg:#ffffff;
-  --hot:#c93a22;--hot-fg:#ffffff;--cold:#2d64a8;--cold-fg:#ffffff;--mid:#d9e3e0;--mid-fg:#13211f;
-  --ok:#1b7a4a;--warn:#9a5f00;
-  --font-display:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --bg:#f2f4f8;--surface:#ffffff;--surface2:#eef1f6;--fg:#0f172a;--muted:#556076;--line:#e1e6ef;
+  --accent:#0d8466;--accent-fg:#ffffff;--accent-soft:#e1f3ec;
+  --gold:#e9ad00;--gold-fg:#241a00;
+  --hot:#dc4527;--hot-fg:#ffffff;--cold:#2c67cf;--cold-fg:#ffffff;--mid:#dce2eb;--mid-fg:#0f172a;
+  --ok:#15803d;--warn:#9a5800;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 10px 28px -16px rgba(15,23,42,.18);
+  --font-display:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0c1413;--surface:#141f1e;--surface2:#1c2b29;--fg:#e2ece8;--muted:#a8b9b4;--line:#2a3a37;
-    --accent:#3cc1b5;--accent-fg:#05201c;
-    --hot:#ff7d5f;--hot-fg:#2a0a03;--cold:#6eabf0;--cold-fg:#04172c;--mid:#2c3d3a;--mid-fg:#e2ece8;
-    --ok:#4cc58a;--warn:#e3a93c;
+    --bg:#0a0e15;--surface:#121925;--surface2:#1a2332;--fg:#e6ecf5;--muted:#a0abbf;--line:#243044;
+    --accent:#2fc59b;--accent-fg:#04221a;--accent-soft:#11302a;
+    --gold:#f5c542;--gold-fg:#2b2000;
+    --hot:#ff7a5c;--hot-fg:#2a0a03;--cold:#6aa5ff;--cold-fg:#06172f;--mid:#2a3547;--mid-fg:#e6ecf5;
+    --ok:#4ade80;--warn:#f0b44c;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -16px rgba(0,0,0,.7);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0c1413;--surface:#141f1e;--surface2:#1c2b29;--fg:#e2ece8;--muted:#a8b9b4;--line:#2a3a37;
-  --accent:#3cc1b5;--accent-fg:#05201c;
-  --hot:#ff7d5f;--hot-fg:#2a0a03;--cold:#6eabf0;--cold-fg:#04172c;--mid:#2c3d3a;--mid-fg:#e2ece8;
-  --ok:#4cc58a;--warn:#e3a93c;
+  --bg:#0a0e15;--surface:#121925;--surface2:#1a2332;--fg:#e6ecf5;--muted:#a0abbf;--line:#243044;
+  --accent:#2fc59b;--accent-fg:#04221a;--accent-soft:#11302a;
+  --gold:#f5c542;--gold-fg:#2b2000;
+  --hot:#ff7a5c;--hot-fg:#2a0a03;--cold:#6aa5ff;--cold-fg:#06172f;--mid:#2a3547;--mid-fg:#e6ecf5;
+  --ok:#4ade80;--warn:#f0b44c;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -16px rgba(0,0,0,.7);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{
   background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;
-  padding-block:20px 48px;
+  padding-block:0 56px;
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:980px;margin:0 auto}
-h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.7rem,6vw,2.4rem);letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
-h2{font-family:var(--font-display);font-size:1.15rem;font-weight:800;margin:0;text-wrap:balance}
-h3{font-family:var(--font-display);font-size:1rem;font-weight:800;margin:0 0 .4rem;text-wrap:balance}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:1.3rem;font-weight:800}
+h3{font-size:1.05rem;font-weight:800;margin-bottom:.5rem}
 p{margin:.4rem 0}
 a{color:var(--accent)}
-.sub{color:var(--muted);margin:.35rem 0 1rem;max-width:62ch}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tab{font:inherit;font-weight:600;font-size:1rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:.55rem 1.05rem;border-radius:999px;cursor:pointer}
-.tab[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.tab:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.tools{margin:1.1rem 0 .8rem;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:1.1rem 1.25rem;min-width:0}
-.stack{display:grid;gap:14px}
-.data-row{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-.data-row>div{min-width:0}
-.pill{display:inline-block;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;padding:.12rem .6rem;border-radius:999px;border:1px solid currentColor;margin-right:.4rem;vertical-align:.1em}
-.pill.ok{color:var(--ok)}
-.pill.wait{color:var(--warn)}
-label{font-size:.82rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
-input,select{font:inherit;font-size:1rem;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:.55rem .85rem;min-width:0;max-width:100%}
-input[type=number]{width:7rem}
-textarea{width:100%;font-family:var(--font-mono);font-size:.85rem;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:.6rem .85rem}
-.btn{font:inherit;font-weight:700;font-size:1rem;border:1px solid var(--line);background:transparent;color:var(--fg);padding:.62rem 1.25rem;border-radius:999px;cursor:pointer}
-.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.btn:disabled{opacity:.45;cursor:default}
-.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:.2rem 0 .8rem}
-.field{display:flex;flex-direction:column;gap:4px;min-width:0}
-.field.grow{flex:1 1 240px}
-.hint{color:var(--muted);font-size:.97rem;max-width:78ch}
+button,input,select,textarea{font:inherit}
+
+/* nagłówek */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding-block:12px 10px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.logo{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 30%,color-mix(in srgb,var(--accent) 45%,#fff) 0 18%,var(--accent) 60%);box-shadow:inset 0 -3px 6px rgba(0,0,0,.18);flex:none}
+.brand h1{font-size:1.15rem;font-weight:800}
+.scroller{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.scroller::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;font-size:.95rem;padding:.5rem .95rem;border-radius:999px;cursor:pointer;white-space:nowrap}
+.chip[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.nav{margin-top:8px}
+.nav .chip{border-color:transparent;background:transparent;color:var(--muted);font-weight:700}
+.nav .chip[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* karty i kontrolki */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:1.15rem 1.25rem;box-shadow:var(--shadow);min-width:0}
+.stack{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.stack>*{min-width:0}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.hint{color:var(--muted);font-size:.95rem;max-width:80ch}
 .warn{color:var(--warn)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field.grow{flex:1 1 240px}
+label{font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700}
+input,select{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:.62rem .9rem;font-size:1rem;min-width:0;max-width:100%;min-height:46px}
+input[type=number]{width:8rem}
+textarea{width:100%;font-family:var(--font-mono);font-size:.85rem;background:var(--surface2);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:800;font-size:1rem;min-height:46px;padding:.6rem 1.2rem;border-radius:14px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.small{min-height:38px;font-size:.92rem;padding:.4rem .9rem;border-radius:12px}
+.btn:disabled{opacity:.45;cursor:default}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-code,.mono{font-family:var(--font-mono);font-size:.88em;overflow-wrap:anywhere}
-.odds{font-family:var(--font-mono);font-size:.9rem;margin:.6rem 0}
-.coupons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px;margin-top:.8rem}
-.ticket{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;min-width:0}
-.ticket header{display:flex;justify-content:space-between;gap:8px;padding:.8rem 1.2rem;background:var(--surface2);border-bottom:2px dashed var(--line);font-family:var(--font-mono);font-size:.88rem;text-transform:uppercase;letter-spacing:.06em}
-.bet{display:grid;grid-template-columns:1.5rem minmax(0,1fr);gap:6px 12px;padding:.85rem 1.2rem;border-bottom:1px solid var(--line)}
-.bet:last-child{border-bottom:0}
-.letter{font-family:var(--font-mono);color:var(--muted);font-weight:600;font-size:1.05rem;padding-top:.5rem}
+.mono{font-family:var(--font-mono)}
+
+/* karta główna */
+.hero{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-bottom:16px}
+@media (min-width:760px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+.hero-date{font-family:var(--font-display);font-weight:800;font-size:clamp(1.6rem,5vw,2.1rem);line-height:1.15;margin:.15rem 0 .3rem}
+.hero .side{background:var(--surface2);border-radius:18px;padding:1rem 1.1rem;min-width:0}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;color:var(--ok)}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.status.wait{color:var(--warn)}
+
+/* kule */
 .balls{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.ball{display:inline-grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-family:var(--font-mono);font-weight:600;font-size:1.05rem;flex:none}
-.ball.euro{background:var(--surface2);color:var(--fg);border:2px solid var(--accent)}
-.ball.g0{background:var(--hot);color:var(--hot-fg)}
-.ball.g1{background:var(--mid);color:var(--mid-fg)}
-.ball.g2{background:var(--cold);color:var(--cold-fg)}
-.ball.sm{width:2.1rem;height:2.1rem;font-size:.88rem}
-.sep{width:1px;height:1.6rem;background:var(--line);margin:0 4px}
-.hist{grid-column:2;font-size:.8rem;color:var(--muted);font-family:var(--font-mono)}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.92rem;color:var(--muted);margin:.4rem 0}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.dot{width:.9rem;height:.9rem;border-radius:50%;display:inline-block}
-.dot.g0{background:var(--hot)}.dot.g1{background:var(--mid);border:1px solid var(--line)}.dot.g2{background:var(--cold)}
-.heat{display:grid;grid-template-columns:repeat(var(--cols,7),minmax(0,1fr));gap:7px;margin:.5rem 0 1rem;max-width:600px}
-.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;border:1.5px solid var(--line);border-radius:16px;font-family:var(--font-mono);background:var(--surface)}
-.cell b{font-size:1.1rem;font-weight:600}
-.cell i{font-style:normal;font-size:.78rem;color:var(--muted)}
-.heat.dense .cell{border-radius:14px}
-.heat.dense .cell b{font-size:.95rem}
-.heat.dense .cell i{font-size:.7rem}
-.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:1rem 0}
-.li{display:flex;justify-content:space-between;gap:8px;font-family:var(--font-mono);font-size:.98rem;padding:.4rem 0;border-bottom:1px solid var(--line)}
-.li:last-child{border-bottom:0}
-.tbl-wrap{overflow-x:auto;margin:.6rem 0;border:1px solid var(--line);border-radius:18px}
-table{border-collapse:collapse;width:100%;font-size:.97rem}
+.ball{--c:var(--accent);--cf:var(--accent-fg);display:inline-grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--c) 55%,#fff) 0 12%,var(--c) 62%);color:var(--cf);
+  font-family:var(--font-display);font-weight:800;font-size:1.02rem;font-variant-numeric:tabular-nums;box-shadow:inset 0 -3px 6px rgba(0,0,0,.16)}
+.ball.euro{--c:var(--gold);--cf:var(--gold-fg)}
+.ball.g0{--c:var(--hot);--cf:var(--hot-fg)}
+.ball.g1{--c:var(--mid);--cf:var(--mid-fg)}
+.ball.g2{--c:var(--cold);--cf:var(--cold-fg)}
+.ball.miss{--c:var(--mid);--cf:var(--mid-fg);opacity:.7}
+.ball.hit{--c:var(--gold);--cf:var(--gold-fg);outline:2px solid var(--gold);outline-offset:2px}
+.ball.sm{width:2.1rem;height:2.1rem;font-size:.86rem}
+.ball.lg{width:3.1rem;height:3.1rem;font-size:1.22rem}
+.sep{width:1px;height:1.8rem;background:var(--line);margin:0 4px}
+
+/* kupony */
+.odds{font-family:var(--font-mono);font-size:.88rem;color:var(--muted)}
+.coupons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.ticket{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);min-width:0}
+.ticket header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:.8rem 1.15rem;border-bottom:1px solid var(--line)}
+.ticket header b{font-family:var(--font-display);font-size:1.02rem}
+.ticket header span{color:var(--muted);font-size:.88rem;font-weight:700}
+.bet{display:grid;grid-template-columns:1.6rem minmax(0,1fr);gap:6px 12px;padding:.85rem 1.15rem;border-bottom:1px solid var(--line)}
+.bet:last-child{border-bottom:0}
+.letter{font-family:var(--font-display);color:var(--muted);font-weight:800;font-size:1.05rem;padding-top:.55rem}
+.meta{grid-column:2;font-size:.82rem;color:var(--muted)}
+.scores{grid-column:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px 12px;margin-top:2px}
+.score{display:grid;gap:3px;font-size:.76rem;color:var(--muted);font-weight:700}
+.score b{color:var(--fg);font-family:var(--font-mono);font-weight:600}
+.bar{position:relative;height:7px;background:var(--surface2);border-radius:999px;min-width:60px;overflow:visible}
+.bar span{display:block;height:100%;background:var(--accent);border-radius:999px}
+.bar i{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg);border-radius:1px}
+.pill{display:inline-flex;align-items:center;font-size:.78rem;font-weight:800;padding:.2rem .65rem;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pill.gold{background:color-mix(in srgb,var(--gold) 22%,var(--surface));color:var(--gold-fg)}
+:root:not([data-theme="light"]) .pill.gold{color:var(--fg)}
+.callout{border-radius:18px;padding:.9rem 1.1rem;background:var(--surface2);font-size:.95rem}
+
+/* tabele */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;margin:.4rem 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
 .tbl-wrap table{min-width:560px}
 th,td{text-align:left;padding:.65rem .85rem;border-bottom:1px solid var(--line);vertical-align:middle}
 tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
-th{font-weight:600}
-thead th{font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+th{font-weight:700}
+thead th{font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface2)}
 td.num,th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{position:relative;height:8px;background:var(--surface2);border-radius:999px;min-width:80px}
-.bar span{display:block;height:100%;background:var(--accent);border-radius:999px}
-.bar i{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg)}
-.tag{display:inline-block;font-size:.8rem;font-family:var(--font-mono);padding:.15rem .6rem;border:1px solid var(--line);border-radius:999px;white-space:nowrap;margin:2px 4px 2px 0}
-.tag.ok{color:var(--ok);border-color:var(--ok)}
-.tag.flag{color:var(--warn);border-color:var(--warn)}
-.big-balls .ball{width:3rem;height:3rem;font-size:1.2rem}
-.kv{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.95rem;color:var(--muted);margin:.3rem 0 .2rem}
-.kv b{color:var(--fg);font-family:var(--font-mono);font-weight:600}
-.rank{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:6px 14px;margin:.4rem 0}
-.rank div{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:.9rem;min-width:0}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;padding:.15rem .6rem;border-radius:999px;background:var(--surface2);color:var(--muted);white-space:nowrap;margin:2px 4px 2px 0}
+.tag.ok{background:color-mix(in srgb,var(--ok) 15%,var(--surface));color:var(--ok)}
+.tag.flag{background:color-mix(in srgb,var(--warn) 15%,var(--surface));color:var(--warn)}
+
+/* mapy i listy */
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.9rem;color:var(--muted);margin:.4rem 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:.85rem;height:.85rem;border-radius:50%;display:inline-block}
+.dot.g0{background:var(--hot)}.dot.g1{background:var(--mid);border:1px solid var(--line)}.dot.g2{background:var(--cold)}
+.heat{display:grid;grid-template-columns:repeat(var(--cols,7),minmax(0,1fr));gap:6px;margin:.5rem 0 1rem;max-width:620px}
+.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;border:1px solid var(--line);border-radius:14px;font-family:var(--font-mono);background:var(--surface)}
+.cell b{font-size:1.02rem;font-weight:600}
+.cell i{font-style:normal;font-size:.72rem;color:var(--muted)}
+.heat.dense .cell{border-radius:12px}
+.heat.dense .cell b{font-size:.86rem}
+.heat.dense .cell i{font-size:.64rem}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:1rem 0}
+.li{display:flex;justify-content:space-between;gap:8px;font-family:var(--font-mono);font-size:.95rem;padding:.4rem 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.rank{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:8px 14px;margin:.4rem 0}
+.rank div{display:flex;align-items:center;gap:8px;font-size:.88rem;min-width:0}
+.rank em{font-style:normal;color:var(--muted);font-family:var(--font-mono);width:1.9rem;text-align:right;flex:none}
 .rank small{color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
-.empty{padding:1rem 0}
-.recent{display:grid;gap:6px}
-.recent button{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:16px;padding:.5rem .8rem;cursor:pointer}
-.recent button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
-.recent button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.recent .when{font-family:var(--font-mono);font-size:.85rem;color:var(--muted)}
-.recent .when b{display:block;color:var(--fg);font-weight:600}
+.kv{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.95rem;color:var(--muted);margin:.3rem 0}
+.kv b{color:var(--fg);font-family:var(--font-mono);font-weight:600}
+.recent{display:grid;gap:8px}
+.recent button{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:16px;padding:.55rem .85rem;cursor:pointer}
+.recent button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.recent .when{font-size:.85rem;color:var(--muted)}
+.recent .when b{display:block;color:var(--fg)}
 .recent .comp{grid-column:2;font-size:.82rem;color:var(--muted)}
-.recent .ball.sm{width:1.9rem;height:1.9rem;font-size:.8rem}
-@media (max-width:480px){.recent button{grid-template-columns:1fr}.recent .comp{grid-column:1}}
+.empty{padding:1rem 0}
+
+/* system */
+.picker{display:grid;grid-template-columns:repeat(var(--cols,7),minmax(0,1fr));gap:6px;max-width:620px;margin:.6rem 0}
+.picker button{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-family:var(--font-display);font-weight:800;font-size:.95rem;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.picker button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.picker.dense button{font-size:.8rem}
+.betlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px 16px;font-family:var(--font-mono);font-size:.9rem;margin:.6rem 0}
+.betlist div{display:flex;gap:10px;padding:.3rem 0;border-bottom:1px solid var(--line);min-width:0}
+.betlist em{font-style:normal;color:var(--muted);min-width:2.8rem;text-align:right}
+.big-num{font-family:var(--font-display);font-weight:800;font-size:1.7rem;line-height:1.1}
+.stats3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.stats3>div{background:var(--surface2);border-radius:16px;padding:.8rem 1rem;min-width:0}
+
 @media (max-width:480px){
   .card{padding:1rem}
-  .ball{width:2.4rem;height:2.4rem}
-  .big-balls .ball{width:2.7rem;height:2.7rem}
-  .cell b{font-size:.95rem}
-  .cell i{font-size:.68rem}
-  .heat.dense .cell b{font-size:.78rem}
-  .heat.dense .cell i{font-size:.6rem}
+  .ball{width:2.35rem;height:2.35rem;font-size:.95rem}
+  .ball.lg{width:2.75rem;height:2.75rem;font-size:1.1rem}
+  .cell b{font-size:.9rem}.cell i{font-size:.64rem}
+  .heat.dense .cell b{font-size:.74rem}.heat.dense .cell i{font-size:.56rem}
+  .recent button{grid-template-columns:1fr}.recent .comp{grid-column:1}
+  .picker.dense button{font-size:.7rem}
 }
-@media (prefers-reduced-motion:no-preference){.tab,.btn{transition:background-color .15s,color .15s}}
+@media (prefers-reduced-motion:no-preference){.chip,.btn,.picker button{transition:background-color .15s,color .15s,border-color .15s}}
 </style>
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}</style>
 </head>
 <body>
 
 <div class="wrap">
-  <header>
-    <h1>Lotto Analizator</h1>
-    <p class="sub">Wyniki wszystkich losowań, analiza każdej liczby, dni tygodnia i model, który uczy się na historii.</p>
-    <div class="tabs" role="tablist" aria-label="Gra" id="gameTabs"></div>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><h1>Lotto Analizator</h1></div>
+    <div class="scroller" role="tablist" aria-label="Gra" id="gameTabs"></div>
+    <nav class="scroller nav" role="tablist" aria-label="Funkcje" id="toolTabs">
+      <button class="chip" role="tab" id="tab-gen" aria-controls="panel-gen" aria-selected="true">Typuj kupony</button>
+      <button class="chip" role="tab" id="tab-sys" aria-controls="panel-sys" aria-selected="false" tabindex="-1">Systemy</button>
+      <button class="chip" role="tab" id="tab-model" aria-controls="panel-model" aria-selected="false" tabindex="-1">Model</button>
+      <button class="chip" role="tab" id="tab-ana" aria-controls="panel-ana" aria-selected="false" tabindex="-1">Analiza losowań</button>
+      <button class="chip" role="tab" id="tab-cal" aria-controls="panel-cal" aria-selected="false" tabindex="-1">Kalendarz</button>
+      <button class="chip" role="tab" id="tab-stats" aria-controls="panel-stats" aria-selected="false" tabindex="-1">Statystyki</button>
+      <button class="chip" role="tab" id="tab-bt" aria-controls="panel-bt" aria-selected="false" tabindex="-1">Test strategii</button>
+    </nav>
   </header>
 
-  <section class="card" aria-labelledby="dataH" style="margin-top:14px">
-    <div class="data-row">
-      <div>
-        <h2 id="dataH">Wyniki</h2>
-        <p id="dataInfo">Wczytuję wyniki…</p>
-        <div class="field" id="pickField" hidden style="max-width:16rem;margin-top:.5rem">
-          <label for="pickSel">Liczb w zakładzie</label>
-          <select id="pickSel"></select>
+  <section class="card hero" aria-labelledby="nextLbl">
+    <div>
+      <div class="eyebrow" id="nextLbl">Najbliższe losowanie</div>
+      <div class="hero-date" id="nextDate">…</div>
+      <div id="dataInfo" class="hint">Wczytuję wyniki…</div>
+      <div class="field" id="pickField" hidden style="max-width:14rem;margin-top:.8rem">
+        <label for="pickSel">Liczb w zakładzie</label>
+        <select id="pickSel"></select>
+      </div>
+    </div>
+    <div class="side">
+      <div class="eyebrow" id="lastLbl">Ostatnie losowanie</div>
+      <div class="balls" id="lastBalls" style="margin-top:.6rem"></div>
+    </div>
+  </section>
+
+  <!-- TYPUJ -->
+  <section id="panel-gen" role="tabpanel" aria-labelledby="tab-gen" class="stack">
+    <div class="card stack">
+      <div class="controls">
+        <div class="field grow">
+          <label for="strategy">Sposób typowania</label>
+          <select id="strategy">
+            <option value="best">Najlepsze całe kupony</option>
+            <option value="model">Model uczący się</option>
+            <option value="hot">Najczęściej losowane</option>
+            <option value="hot30">Gorące w ostatnich 30 losowaniach</option>
+            <option value="cold">Najrzadziej losowane</option>
+            <option value="overdue">Najdłużej nie losowane</option>
+            <option value="weekday">Najczęstsze w dniu tygodnia losowania</option>
+            <option value="month">Najczęstsze w miesiącu losowania</option>
+            <option value="pattern">Schemat grup</option>
+            <option value="random">Czysto losowa</option>
+          </select>
         </div>
+        <div class="field"><label for="nCoupons">Kuponów</label><input id="nCoupons" type="number" min="1" value="2" inputmode="numeric"></div>
+        <div class="field"><label for="nBets">Zakładów na kupon</label><input id="nBets" type="number" min="1" value="5" inputmode="numeric"></div>
+        <div class="field" id="winField"><label for="genWin">Ostatnie losowania</label><input id="genWin" type="number" min="0" value="0" inputmode="numeric" title="0 oznacza całą historię"></div>
+        <button id="genBtn" class="btn primary">Typuj</button>
       </div>
-      <div id="lastDraw"></div>
+      <p class="hint" id="stratHint" style="margin:0"></p>
     </div>
-  </section>
-
-  <div class="tabs tools" role="tablist" aria-label="Narzędzia" id="toolTabs">
-    <button class="tab" role="tab" id="tab-gen" aria-controls="panel-gen" aria-selected="true">Generator</button>
-    <button class="tab" role="tab" id="tab-ana" aria-controls="panel-ana" aria-selected="false" tabindex="-1">Analiza losowania</button>
-    <button class="tab" role="tab" id="tab-wd" aria-controls="panel-wd" aria-selected="false" tabindex="-1">Dzień tygodnia</button>
-    <button class="tab" role="tab" id="tab-model" aria-controls="panel-model" aria-selected="false" tabindex="-1">Model uczący się</button>
-    <button class="tab" role="tab" id="tab-stats" aria-controls="panel-stats" aria-selected="false" tabindex="-1">Statystyki</button>
-    <button class="tab" role="tab" id="tab-bt" aria-controls="panel-bt" aria-selected="false" tabindex="-1">Test strategii</button>
-  </div>
-
-  <!-- GENERATOR -->
-  <section id="panel-gen" role="tabpanel" aria-labelledby="tab-gen">
-    <div class="controls">
-      <div class="field"><label for="nCoupons">Liczba kuponów</label><input id="nCoupons" type="number" min="1" max="10" value="2" inputmode="numeric"></div>
-      <div class="field"><label for="nBets">Zakładów na kupon</label><input id="nBets" type="number" min="1" max="8" value="3" inputmode="numeric"></div>
-      <div class="field grow">
-        <label for="strategy">Strategia</label>
-        <select id="strategy">
-          <option value="model">Model uczący się</option>
-          <option value="hot">Najczęściej losowane</option>
-          <option value="hot30">Gorące w ostatnich 30 losowaniach</option>
-          <option value="cold">Najrzadziej losowane</option>
-          <option value="overdue">Najdłużej nie losowane</option>
-          <option value="weekday">Najczęstsze w dniu losowania</option>
-          <option value="pattern">Schemat grup</option>
-          <option value="random">Czysto losowa</option>
-        </select>
-      </div>
-      <div class="field" id="winField">
-        <label for="genWin">Zakres historii</label>
-        <select id="genWin">
-          <option value="0">Cała historia</option>
-          <option value="500">Ostatnie 500</option>
-          <option value="200">Ostatnie 200</option>
-          <option value="100">Ostatnie 100</option>
-          <option value="50">Ostatnie 50</option>
-          <option value="10">Ostatnie 10</option>
-        </select>
-      </div>
-      <button id="genBtn" class="btn primary">Generuj numery</button>
-    </div>
-    <p class="hint" id="stratHint"></p>
-    <div class="btn-row"><button id="copyBtn" class="btn" hidden>Kopiuj kupony</button></div>
-    <div id="copyBox" hidden style="margin-top:10px">
-      <label for="copyArea">Zaznacz i skopiuj ręcznie</label>
-      <textarea id="copyArea" rows="6" readonly></textarea>
-    </div>
-    <p id="oddsLine" class="odds"></p>
+    <div id="genSummary"></div>
     <div id="coupons" class="coupons"></div>
-    <div class="card" id="rankBox" style="margin-top:14px" hidden></div>
+    <div class="card" id="copyCard" hidden>
+      <div class="btn-row"><button id="copyBtn" class="btn small">Kopiuj wszystkie zakłady</button><span class="hint" id="copyMsg"></span></div>
+      <div id="copyBox" hidden style="margin-top:10px">
+        <label for="copyArea">Zaznacz i skopiuj</label>
+        <textarea id="copyArea" rows="6" readonly></textarea>
+      </div>
+    </div>
+    <div class="card" id="rankBox" hidden></div>
   </section>
 
-  <!-- ANALIZA LOSOWANIA -->
-  <section id="panel-ana" role="tabpanel" aria-labelledby="tab-ana" hidden>
-    <div class="controls">
+  <!-- SYSTEMY -->
+  <section id="panel-sys" role="tabpanel" aria-labelledby="tab-sys" class="stack" hidden>
+    <div class="card">
+      <h2>Twoje liczby</h2>
+      <p class="hint">Wybierz więcej liczb niż mieści jeden zakład. System rozpisze je na wiele zakładów, tak żeby objąć jak najwięcej kombinacji.</p>
+      <div class="controls" style="margin-top:.6rem">
+        <div class="field"><label for="sysTop">Ile liczb</label><input id="sysTop" type="number" min="2" value="10" inputmode="numeric"></div>
+        <button id="sysAuto" class="btn small">Najlepsze według modelu</button>
+        <button id="sysClear" class="btn small">Wyczyść</button>
+      </div>
+      <div id="picker" class="picker" role="group" aria-label="Wybór liczb"></div>
+      <p class="hint" id="sysCount" style="margin:0"></p>
+    </div>
+    <div class="card">
+      <div class="controls">
+        <div class="field grow"><label for="sysType">Rodzaj systemu</label><select id="sysType"></select></div>
+        <div class="field"><label for="sysPrice">Cena zakładu (zł)</label><input id="sysPrice" type="number" min="0" step="0.01" placeholder="np. 3,00" inputmode="decimal"></div>
+        <button id="sysRun" class="btn primary">Rozpisz system</button>
+      </div>
+    </div>
+    <div id="sysOut" class="stack"></div>
+  </section>
+
+  <!-- MODEL -->
+  <section id="panel-model" role="tabpanel" aria-labelledby="tab-model" class="stack" hidden>
+    <div id="modelOut" class="stack"></div>
+  </section>
+
+  <!-- ANALIZA -->
+  <section id="panel-ana" role="tabpanel" aria-labelledby="tab-ana" class="stack" hidden>
+    <div class="card controls">
       <div class="field"><label for="anaDate">Data losowania</label><input id="anaDate" type="date"></div>
       <div class="btn-row">
-        <button id="anaPrev" class="btn">Poprzednie</button>
-        <button id="anaNext" class="btn">Następne</button>
-        <button id="anaLast" class="btn">Najnowsze</button>
+        <button id="anaPrev" class="btn small">Poprzednie</button>
+        <button id="anaNext" class="btn small">Następne</button>
+        <button id="anaLast" class="btn small">Najnowsze</button>
       </div>
     </div>
     <div id="anaOut" class="stack"></div>
   </section>
 
-  <!-- DZIEŃ TYGODNIA -->
-  <section id="panel-wd" role="tabpanel" aria-labelledby="tab-wd" hidden>
-    <div class="controls">
-      <div class="field grow"><label for="wdSel">Dzień tygodnia</label><select id="wdSel"></select></div>
-      <div class="field">
-        <label for="wdWin">Zakres historii</label>
-        <select id="wdWin">
-          <option value="0">Cała historia</option>
-          <option value="1000">Ostatnie 1000 losowań</option>
-          <option value="500">Ostatnie 500 losowań</option>
-          <option value="200">Ostatnie 200 losowań</option>
+  <!-- KALENDARZ -->
+  <section id="panel-cal" role="tabpanel" aria-labelledby="tab-cal" class="stack" hidden>
+    <div class="card controls">
+      <div class="field"><label for="calDim">Według</label>
+        <select id="calDim">
+          <option value="wd">Dnia tygodnia</option>
+          <option value="mo">Miesiąca</option>
+          <option value="dm">Dnia miesiąca</option>
+          <option value="hr">Godziny</option>
         </select>
       </div>
+      <div class="field grow"><label for="calVal">Wartość</label><select id="calVal"></select></div>
+      <div class="field"><label for="calWin">Ostatnie losowania</label><input id="calWin" type="number" min="0" value="0" inputmode="numeric" title="0 oznacza całą historię"></div>
     </div>
-    <div id="wdOut" class="stack"></div>
-  </section>
-
-  <!-- MODEL -->
-  <section id="panel-model" role="tabpanel" aria-labelledby="tab-model" hidden>
-    <div id="modelOut" class="stack"></div>
+    <div id="calOut" class="stack"></div>
   </section>
 
   <!-- STATYSTYKI -->
   <section id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
-    <div class="controls">
+    <div class="card controls">
       <div class="field">
-        <label for="metric">Pokaż na kuponie</label>
+        <label for="metric">Pokaż</label>
         <select id="metric">
           <option value="freq">Ile razy padła liczba</option>
           <option value="gap">Losowań od ostatniego trafienia</option>
         </select>
       </div>
-      <div class="field">
-        <label for="win">Zakres historii</label>
-        <select id="win">
-          <option value="0">Cała historia</option>
-          <option value="500">Ostatnie 500</option>
-          <option value="200">Ostatnie 200</option>
-          <option value="100">Ostatnie 100</option>
-          <option value="10">Ostatnie 10</option>
-        </select>
-      </div>
+      <div class="field"><label for="win">Ostatnie losowania</label><input id="win" type="number" min="0" value="0" inputmode="numeric" title="0 oznacza całą historię"></div>
     </div>
-    <p class="hint" id="heatLegend"></p>
-    <h3>Liczby podstawowe</h3>
-    <div id="heat" class="heat"></div>
-    <div id="extraWrap" hidden>
-      <h3>Liczby Euro</h3>
-      <div id="heatExtra" class="heat"></div>
+    <div class="card" style="margin-top:14px">
+      <p class="hint" id="heatLegend" style="margin-top:0"></p>
+      <h3>Liczby podstawowe</h3>
+      <div id="heat" class="heat"></div>
+      <div id="extraWrap" hidden>
+        <h3>Liczby Euro</h3>
+        <div id="heatExtra" class="heat"></div>
+      </div>
     </div>
     <div class="lists" id="lists"></div>
     <div class="stack">
@@ -295,13 +368,15 @@ td.num,th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric
     </div>
   </section>
 
-  <!-- TEST STRATEGII -->
-  <section id="panel-bt" role="tabpanel" aria-labelledby="tab-bt" hidden>
-    <p class="hint">Aplikacja cofa się w czasie. Przy każdym z ostatnich losowań zna tylko wyniki wcześniejsze, wybiera liczby każdą strategią i sprawdza, ile z nich naprawdę padło.</p>
-    <div class="controls">
-      <div class="field"><label for="btN">Ile ostatnich losowań</label><input id="btN" type="number" min="20" max="5000" value="500" inputmode="numeric"></div>
-      <div class="field"><label for="btBets">Zakładów na losowanie</label><input id="btBets" type="number" min="1" max="8" value="1" inputmode="numeric"></div>
-      <button id="btRun" class="btn primary">Uruchom test</button>
+  <!-- TEST -->
+  <section id="panel-bt" role="tabpanel" aria-labelledby="tab-bt" class="stack" hidden>
+    <div class="card">
+      <p class="hint" style="margin-top:0">Aplikacja cofa się w czasie. Przy każdym z wybranych losowań zna tylko wcześniejsze wyniki, typuje każdą strategią i sprawdza, ile liczb naprawdę padło.</p>
+      <div class="controls">
+        <div class="field"><label for="btN">Ile ostatnich losowań</label><input id="btN" type="number" min="20" value="500" inputmode="numeric"></div>
+        <div class="field"><label for="btBets">Zakładów na losowanie</label><input id="btBets" type="number" min="1" value="1" inputmode="numeric"></div>
+        <button id="btRun" class="btn primary">Uruchom test</button>
+      </div>
     </div>
     <div id="btOut"></div>
   </section>
@@ -312,11 +387,11 @@ td.num,th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric
 'use strict';
 // ==LOGIC START==
 const GAMES={
-  lotto:{key:'lotto',file:'data/lotto.csv',name:'Lotto',label:'Lotto 6/49',n:49,k:6,m:0,e:0,cols:7,maxBets:8,from:''},
-  plus:{key:'plus',file:'data/lotto-plus.csv',name:'Lotto Plus',label:'Lotto Plus 6/49',n:49,k:6,m:0,e:0,cols:7,maxBets:8,from:''},
-  mini:{key:'mini',file:'data/mini-lotto.csv',name:'Mini Lotto',label:'Mini Lotto 5/42',n:42,k:5,m:0,e:0,cols:7,maxBets:8,from:''},
-  euro:{key:'euro',file:'data/eurojackpot.csv',name:'Eurojackpot',label:'Eurojackpot 5/50 + 2/12',n:50,k:5,m:12,e:2,cols:10,maxBets:6,from:'2022-03-25'},
-  keno:{key:'keno',file:'data/keno.csv',name:'Keno',label:'Keno 20/70',n:70,k:20,m:0,e:0,cols:10,maxBets:8,from:'',pickMin:1,pickMax:10,pickDef:10,live:true}
+  lotto:{key:'lotto',file:'data/lotto.csv',name:'Lotto',label:'Lotto',n:49,k:6,m:0,e:0,cols:7,from:''},
+  plus:{key:'plus',file:'data/lotto-plus.csv',name:'Lotto Plus',label:'Lotto Plus',n:49,k:6,m:0,e:0,cols:7,from:''},
+  mini:{key:'mini',file:'data/mini-lotto.csv',name:'Mini Lotto',label:'Mini Lotto',n:42,k:5,m:0,e:0,cols:7,from:''},
+  euro:{key:'euro',file:'data/eurojackpot.csv',name:'Eurojackpot',label:'Eurojackpot',n:50,k:5,m:12,e:2,cols:10,from:'2022-03-25'},
+  keno:{key:'keno',file:'data/keno.csv',name:'Keno',label:'Keno',n:70,k:20,m:0,e:0,cols:10,from:'',pickMin:1,pickMax:10,pickDef:10,live:true}
 };
 const FEAT=[
   {id:'freq',label:'Częstość w całej historii'},
@@ -328,9 +403,12 @@ const FEAT=[
   {id:'rep',label:'Padła w poprzednim losowaniu'},
   {id:'nb',label:'Sąsiaduje z liczbą z poprzedniego losowania'},
   {id:'pair',label:'Tworzy częste pary z poprzednim losowaniem'},
-  {id:'end',label:'Popularność końcówki w ostatnich 50 losowaniach'}
+  {id:'end',label:'Popularność końcówki w ostatnich 50 losowaniach'},
+  {id:'mon',label:'Częstość w tym samym miesiącu'},
+  {id:'dom',label:'Częstość w ten sam dzień miesiąca'},
+  {id:'hour',label:'Częstość o tej samej godzinie'}
 ];
-const STRATS=['model','hot','hot30','cold','overdue','weekday','pattern'];
+const STRATS=['model','hot','hot30','cold','overdue','weekday','month','pattern'];
 
 function comb(n,r){ if(r<0||r>n) return 0; let x=1; for(let i=1;i<=r;i++){ x=x*(n-r+i)/i; } return Math.round(x); }
 function hyperP(j,N,k,p){ if(p==null) p=k; return comb(k,j)*comb(N-k,p-j)/comb(N,p); }
@@ -350,6 +428,8 @@ function gcf(a,x){
 }
 function gammq(a,x){ if(x<=0) return 1; return x<a+1 ? 1-gser(a,x) : gcf(a,x); }
 function validSet(a,max){ return new Set(a).size===a.length && a.every(x=>Number.isInteger(x)&&x>=1&&x<=max); }
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
 
 function parseResults(text,g,fromDate){
   const rows=[]; let skipped=0, older=0;
@@ -394,7 +474,10 @@ function parseResults(text,g,fromDate){
 
 function wdOf(s){ if(!s) return -1; const p=s.split('-'); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay(); }
 function isoLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-
+function ctxOf(d){
+  const s=d.date||'';
+  return {wd:wdOf(s),mo:s?+s.slice(5,7):0,dm:s?+s.slice(8,10):0,hr:d.time?parseInt(d.time,10):-1};
+}
 function nextDrawDate(draws,now){
   const n=draws.length; if(!n||!draws[n-1].date) return {iso:'',wd:-1};
   const days=new Set(); for(let i=Math.max(0,n-60);i<n;i++){ const w=wdOf(draws[i].date); if(w>=0) days.add(w); }
@@ -404,6 +487,12 @@ function nextDrawDate(draws,now){
   for(let i=0;i<14;i++){ if(days.has(d.getDay())) return {iso:isoLocal(d),wd:d.getDay()}; d.setDate(d.getDate()+1); }
   return {iso:'',wd:-1};
 }
+function nextCtx(g,draws,now){
+  if(g.live) return {iso:isoLocal(now),wd:now.getDay(),mo:now.getMonth()+1,dm:now.getDate(),hr:now.getHours(),live:true};
+  const nd=nextDrawDate(draws,now);
+  return {iso:nd.iso,wd:nd.wd,mo:nd.iso?+nd.iso.slice(5,7):0,dm:nd.iso?+nd.iso.slice(8,10):0,hr:-1,live:false};
+}
+function calKey(dim,c){ return dim==='wd'?c.wd:dim==='mo'?c.mo:dim==='dm'?c.dm:c.hr; }
 
 function computeStats(draws,g){
   const n=draws.length, N=g.n, k=g.k;
@@ -476,7 +565,8 @@ function learn(draws,N,k,field,opt){
   const evalStart=evalN?Math.max(warm,n-evalN):n;
   const ev={}; STRATS.forEach(s=>{ ev[s]={hits:0,ge3:0,best:0,dist:new Array(P+1).fill(0)}; });
   const cnt=new Float64Array(N+1), last=new Int32Array(N+1).fill(-1);
-  const wcnt=[0,1,2,3,4,5,6].map(()=>new Float64Array(N+1)), wtot=new Float64Array(7);
+  const mk=(m)=>{ const a=[]; for(let i=0;i<m;i++) a.push(new Float64Array(N+1)); return a; };
+  const wcnt=mk(7), wtot=new Float64Array(7), mcnt=mk(13), mtot=new Float64Array(13), dcnt=mk(32), dtot=new Float64Array(32), hcnt=mk(24), htot=new Float64Array(24);
   const WIN=[100,30,10], rc=WIN.map(()=>new Float64Array(N+1));
   const endc=new Float64Array(10), endN=new Float64Array(10); for(let x=1;x<=N;x++) endN[x%10]++;
   const pairs=new Float64Array((N+1)*(N+1));
@@ -484,16 +574,18 @@ function learn(draws,N,k,field,opt){
   const comp={}; let compN=0, bestKey='';
   const defKey=defaultComp(N,k);
   let lossM=0,lossB=0,lossC=0;
+  const log=[];
   const f=new Float64Array((N+1)*F), pr=new Float64Array(N+1), flag=new Uint8Array(N+2), act=new Uint8Array(N+1), gapA=new Float64Array(N+1);
   const lg=Math.log1p(N/k), l2=1e-3;
   const get=t=>draws[t][field];
 
-  function features(t,wd){
+  function features(t,c){
     flag.fill(0);
     const prev=t>0?get(t-1):[];
     for(const y of prev) flag[y]=1;
     const m0=Math.min(t,100),m1=Math.min(t,30),m2=Math.min(t,10),m50=Math.min(t,50);
     const Epair=t*k*(k-1)/(N*(N-1));
+    const okW=c.wd>=0&&wtot[c.wd]>=5, okM=c.mo>0&&mtot[c.mo]>=5, okD=c.dm>0&&dtot[c.dm]>=5, okH=c.hr>=0&&htot[c.hr]>=5;
     for(let x=1;x<=N;x++){
       const o=x*F;
       f[o]=clip(zc(cnt[x],t,p0));
@@ -502,56 +594,70 @@ function learn(draws,N,k,field,opt){
       f[o+3]=clip(zc(rc[2][x],m2,p0));
       const gap=last[x]<0?t:t-1-last[x]; gapA[x]=gap;
       f[o+4]=clip(Math.log1p(gap)/lg-1);
-      f[o+5]=(wd>=0&&wtot[wd]>=5)?clip(zc(wcnt[wd][x],wtot[wd],p0)):0;
+      f[o+5]=okW?clip(zc(wcnt[c.wd][x],wtot[c.wd],p0)):0;
       f[o+6]=flag[x]-p0;
       f[o+7]=(((x>1&&flag[x-1])||(x<N&&flag[x+1]))?1:0)-2*p0;
-      let S=0,c=0;
-      for(const y of prev){ if(y!==x){ S+=pairs[x<y?x*(N+1)+y:y*(N+1)+x]; c++; } }
-      const E=c*Epair; f[o+8]=E>0?clip((S-E)/Math.sqrt(E)):0;
+      let S=0,cc=0;
+      for(const y of prev){ if(y!==x){ S+=pairs[x<y?x*(N+1)+y:y*(N+1)+x]; cc++; } }
+      const E=cc*Epair; f[o+8]=E>0?clip((S-E)/Math.sqrt(E)):0;
       f[o+9]=clip(zc(endc[x%10],m50*k,endN[x%10]/N));
+      f[o+10]=okM?clip(zc(mcnt[c.mo][x],mtot[c.mo],p0)):0;
+      f[o+11]=okD?clip(zc(dcnt[c.dm][x],dtot[c.dm],p0)):0;
+      f[o+12]=okH?clip(zc(hcnt[c.hr][x],htot[c.hr],p0)):0;
     }
   }
   function predict(){
     for(let x=1;x<=N;x++){ const o=x*F; let z=b; for(let j=0;j<F;j++) z+=w[j]*f[o+j]; pr[x]=sigm(z); }
   }
-  function add(t,wd){
+  function add(t,c){
     const a=get(t);
     for(let i=0;i<a.length;i++){
-      const x=a[i]; cnt[x]++; last[x]=t; if(wd>=0) wcnt[wd][x]++;
+      const x=a[i]; cnt[x]++; last[x]=t;
+      if(c.wd>=0) wcnt[c.wd][x]++;
+      if(c.mo>0) mcnt[c.mo][x]++;
+      if(c.dm>0) dcnt[c.dm][x]++;
+      if(c.hr>=0) hcnt[c.hr][x]++;
       for(let q=0;q<WIN.length;q++) rc[q][x]++;
       endc[x%10]++;
       for(let j=i+1;j<a.length;j++){ const y=a[j]; pairs[x<y?x*(N+1)+y:y*(N+1)+x]++; }
     }
-    if(wd>=0) wtot[wd]++;
-    for(let q=0;q<WIN.length;q++){ const o=t-WIN[q]+1-1; if(o>=0){ for(const x of get(o)) rc[q][x]--; } }
+    if(c.wd>=0) wtot[c.wd]++;
+    if(c.mo>0) mtot[c.mo]++;
+    if(c.dm>0) dtot[c.dm]++;
+    if(c.hr>=0) htot[c.hr]++;
+    for(let q=0;q<WIN.length;q++){ const o=t-WIN[q]; if(o>=0){ for(const x of get(o)) rc[q][x]--; } }
     const o50=t-50; if(o50>=0){ for(const x of get(o50)) endc[x%10]--; }
   }
 
   for(let t=0;t<n;t++){
-    const wd=wdOf(draws[t].date), A=get(t);
+    const c=ctxOf(draws[t]), A=get(t);
     if(t>=warm){
-      features(t,wd); predict();
+      features(t,c); predict();
       act.fill(0); for(const x of A) act[x]=1;
       const fo=rankOrder(N,cnt,null);
-      if(t>=evalStart){
-        const orders={
-          model:rankOrder(N,pr,cnt),
-          hot:fo,
-          hot30:rankOrder(N,rc[1],cnt),
-          cold:rankOrder(N,Array.from(cnt,v=>-v),null),
-          overdue:rankOrder(N,gapA,null),
-          weekday:wd>=0?rankOrder(N,wcnt[wd],cnt):fo
-        };
-        for(const s of STRATS){
-          const r=ev[s];
-          for(let bb=0;bb<betsPer;bb++){
-            const bet=s==='pattern'?patternBet(fo,gs,scaleComp(bestKey||defKey,P),bb):block(orders[s],P,bb);
-            let h=0; for(const x of bet) if(act[x]) h++;
-            r.hits+=h; r.dist[h]++; if(h>=T) r.ge3++; if(h>r.best) r.best=h;
+      if(t>=evalStart||t>=n-10){
+        const mo=rankOrder(N,pr,cnt);
+        if(t>=n-10){ const bet=block(mo,P,0); let h=0; for(const x of bet) if(act[x]) h++; log.push({t:t,bet:bet,hits:h}); }
+        if(t>=evalStart){
+          const orders={
+            model:mo, hot:fo,
+            hot30:rankOrder(N,rc[1],cnt),
+            cold:rankOrder(N,Array.from(cnt,v=>-v),null),
+            overdue:rankOrder(N,gapA,null),
+            weekday:c.wd>=0?rankOrder(N,wcnt[c.wd],cnt):fo,
+            month:c.mo>0?rankOrder(N,mcnt[c.mo],cnt):fo
+          };
+          for(const s of STRATS){
+            const r=ev[s];
+            for(let bb=0;bb<betsPer;bb++){
+              const bet=s==='pattern'?patternBet(fo,gs,scaleComp(bestKey||defKey,P),bb):block(orders[s],P,bb);
+              let h=0; for(const x of bet) if(act[x]) h++;
+              r.hits+=h; r.dist[h]++; if(h>=T) r.ge3++; if(h>r.best) r.best=h;
+            }
           }
+          for(let x=1;x<=N;x++){ const p=Math.min(1-1e-9,Math.max(1e-9,pr[x])); lossM+=act[x]?-Math.log(p):-Math.log(1-p); lossB+=act[x]?-Math.log(p0):-Math.log(1-p0); }
+          lossC++;
         }
-        for(let x=1;x<=N;x++){ const p=Math.min(1-1e-9,Math.max(1e-9,pr[x])); lossM+=act[x]?-Math.log(p):-Math.log(1-p); lossB+=act[x]?-Math.log(p0):-Math.log(1-p0); }
-        lossC++;
       }
       const pos=new Int16Array(N+1); fo.forEach((x,i)=>{ pos[x]=i; });
       const cc=[0,0,0]; for(const x of A) cc[groupOf(pos[x],gs)]++;
@@ -564,15 +670,160 @@ function learn(draws,N,k,field,opt){
         for(let j=0;j<F;j++) w[j]-=lr*(gr*f[o+j]+l2*w[j]);
       }
     }
-    add(t,wd);
+    add(t,c);
   }
-  const nextWd=opt.nextWd==null?-1:opt.nextWd;
-  features(n,nextWd); predict();
+  const nc=opt.next||{wd:-1,mo:0,dm:0,hr:-1};
+  features(n,nc); predict();
   let s=0; for(let x=1;x<=N;x++) s+=pr[x];
   const probs=[0]; for(let x=1;x<=N;x++) probs.push(pr[x]*k/s);
   const contrib=[]; for(let x=0;x<=N;x++){ const row=[]; if(x>0) for(let j=0;j<F;j++) row.push(w[j]*f[x*F+j]); contrib.push(row); }
   return {w:Array.from(w),b:b,probs:probs,contrib:contrib,ev:ev,tested:n-evalStart,betsPer:betsPer,comp:comp,compN:compN,bestKey:bestKey||defKey,gs:gs,
-    lossM:lossM,lossB:lossB,lossC:lossC,warm:warm,N:N,k:k,P:P,T:T,freqOrder:rankOrder(N,cnt,null)};
+    lossM:lossM,lossB:lossB,lossC:lossC,warm:warm,N:N,k:k,P:P,T:T,log:log,freqOrder:rankOrder(N,cnt,null)};
+}
+
+/* ---- ocena całych kuponów ---- */
+function weightedPick(w,k,rng){
+  const keys=[];
+  for(let i=1;i<w.length;i++){ const u=rng()||1e-12; keys.push([-Math.log(u)/Math.max(w[i],1e-12),i]); }
+  keys.sort((a,b)=>a[0]-b[0]);
+  return keys.slice(0,k).map(x=>x[1]).sort((a,b)=>a-b);
+}
+function maxRun(a){ let r=1,m=1; for(let i=1;i<a.length;i++){ if(a[i]-a[i-1]===1){ r++; if(r>m) m=r; } else r=1; } return a.length?m:0; }
+function isAP(a){ if(a.length<3) return false; const d=a[1]-a[0]; for(let i=2;i<a.length;i++) if(a[i]-a[i-1]!==d) return false; return true; }
+function shapeOf(a,N,bw,minSum){
+  let s=0,odd=0,low=0; const dec=new Set();
+  for(const x of a){ s+=x; if(x%2) odd++; if(x<=N/2) low++; dec.add(Math.floor((x-1)/10)); }
+  return ['s'+Math.floor((s-minSum)/bw),'o'+odd,'l'+low,'r'+Math.min(maxRun(a),4),'d'+dec.size];
+}
+function profileModel(draws,N,k){
+  const tMean=k*(N+1)/2, tSd=Math.sqrt(k*(N+1)*(N-k)/12), bw=Math.max(1,Math.round(tSd/3)), minSum=k*(k+1)/2;
+  const c=new Map(); let n=0;
+  for(const d of draws){ for(const key of shapeOf(d.nums,N,bw,minSum)) c.set(key,(c.get(key)||0)+1); n++; }
+  return function(a){ let sc=0; for(const key of shapeOf(a,N,bw,minSum)) sc+=Math.log(((c.get(key)||0)+0.5)/(n+1)); return sc; };
+}
+function uniqScore(a,N,prev){
+  let pen=0; const P=a.length;
+  const b31=a.filter(x=>x<=31).length, exp=P*Math.min(31,N)/N; if(b31>exp) pen+=(b31-exp)*0.9;
+  const r=maxRun(a); if(r>=3) pen+=(r-2)*1.5;
+  if(isAP(a)) pen+=6;
+  const ends={}; let me=0; for(const x of a){ ends[x%10]=(ends[x%10]||0)+1; if(ends[x%10]>me) me=ends[x%10]; }
+  if(me>=3) pen+=me-2;
+  const dec=new Set(a.map(x=>Math.floor((x-1)/10))); if(P>=5&&dec.size<=2) pen+=2;
+  if(prev){ const rep=a.filter(x=>prev.indexOf(x)>=0).length; if(rep>=3) pen+=rep-2; }
+  if(a.indexOf(7)>=0) pen+=0.3;
+  return -pen;
+}
+function zArr(v){ const n=v.length; let m=0; for(const x of v) m+=x; m/=n; let s=0; for(const x of v) s+=(x-m)*(x-m); s=Math.sqrt(s/n)||1; return v.map(x=>(x-m)/s); }
+function pctArr(v){ const idx=v.map((x,i)=>i).sort((a,b)=>v[a]-v[b]); const out=new Array(v.length); idx.forEach((i,r)=>{ out[i]=Math.round(r/(v.length-1||1)*100); }); return out; }
+function bestCoupons(o){
+  const N=o.N,k=o.k,P=o.P,probs=o.probs,rng=mulberry32(o.seed>>>0), base=k/N;
+  const prof=P===k?profileModel(o.draws,N,k):null;
+  const prev=o.draws.length?o.draws[o.draws.length-1].nums:null;
+  const want=Math.max(1,o.count);
+  const C=Math.min(60000,Math.max(6000,want*60));
+  const seen=new Set(), cand=[];
+  const wts=probs.map((p,i)=>i?Math.pow(Math.max(p,1e-9),1.6):0);
+  for(let i=0;i<C*1.3&&cand.length<C;i++){
+    const a=weightedPick(wts,P,rng), key=a.join(',');
+    if(seen.has(key)) continue; seen.add(key); cand.push(a);
+  }
+  const ms=cand.map(a=>{ let s=0; for(const x of a) s+=Math.log(probs[x]/base); return s; });
+  const ps=prof?cand.map(prof):cand.map(()=>0);
+  const us=cand.map(a=>uniqScore(a,N,prev));
+  const zm=zArr(ms), zp=prof?zArr(ps):ms.map(()=>0), zu=zArr(us);
+  const tot=cand.map((a,i)=>zm[i]+zp[i]+0.6*zu[i]);
+  const pm=pctArr(ms), pp=prof?pctArr(ps):null, pu=pctArr(us), pt=pctArr(tot);
+  const order=cand.map((a,i)=>i).sort((a,b)=>tot[b]-tot[a]);
+  const picked=[]; let maxOv=Math.max(1,Math.floor(P/3));
+  while(picked.length<want&&maxOv<=P){
+    for(const i of order){
+      if(picked.length>=want) break;
+      if(picked.some(p=>p.i===i)) continue;
+      const set=cand[i]; let ok=true;
+      for(const p of picked){ let ov=0; for(const x of set) if(p.set.has(x)) ov++; if(ov>maxOv){ ok=false; break; } }
+      if(ok) picked.push({i:i,set:new Set(set)});
+    }
+    maxOv++;
+  }
+  let pairs=null;
+  if(o.extra){
+    const E=o.extra, M=E.M, eb=E.E/M; pairs=[];
+    const rec=(st,acc)=>{ if(acc.length===E.E){ let s=0; for(const x of acc) s+=Math.log(E.probs[x]/eb); pairs.push({a:acc.slice(),s:s}); return; } for(let x=st;x<=M;x++){ acc.push(x); rec(x+1,acc); acc.pop(); } };
+    rec(1,[]); pairs.sort((a,b)=>b.s-a.s||(a.a[0]-b.a[0]));
+  }
+  return picked.map((p,j)=>({nums:cand[p.i],extra:pairs?pairs[j%pairs.length].a:[],
+    pct:{model:pm[p.i],profile:pp?pp[p.i]:null,uniq:pu[p.i],total:pt[p.i]}}));
+}
+
+/* ---- systemy (pełne i skrócone z gwarancją) ---- */
+function combosIdx(M,r,cb){
+  const a=[]; for(let i=0;i<r;i++) a.push(i);
+  if(r>M) return;
+  while(true){
+    cb(a);
+    let i=r-1; while(i>=0&&a[i]===M-r+i) i--;
+    if(i<0) return;
+    a[i]++; for(let j=i+1;j<r;j++) a[j]=a[j-1]+1;
+  }
+}
+function fullSystem(nums,k){
+  const out=[]; combosIdx(nums.length,k,a=>{ out.push(a.map(i=>nums[i])); });
+  return out;
+}
+function wheelSystem(nums,k,Y,seed){
+  const M=nums.length;
+  if(M<=k) return [nums.slice()];
+  if(Y>=k) return fullSystem(nums,k);
+  const T=comb(M,Y);
+  const tIndex=new Map(); let ti=0;
+  combosIdx(M,Y,a=>{ let m=0; for(const i of a) m|=(1<<i); tIndex.set(m,ti++); });
+  const sub=[]; combosIdx(k,Y,a=>{ sub.push(a.slice()); });
+  const S=sub.length;
+  const total=comb(M,k), cap=Math.max(2000,Math.min(80000,Math.floor(4e6/S)));
+  const cands=[];
+  if(total<=cap){ combosIdx(M,k,a=>{ let m=0; for(const i of a) m|=(1<<i); cands.push(m); }); }
+  else {
+    const rng=mulberry32(seed>>>0), seen=new Set();
+    while(cands.length<cap){
+      const pool=[]; for(let i=0;i<M;i++) pool.push(i);
+      let m=0; for(let j=0;j<k;j++){ const r=j+Math.floor(rng()*(M-j)); const t=pool[j]; pool[j]=pool[r]; pool[r]=t; m|=(1<<pool[j]); }
+      if(!seen.has(m)){ seen.add(m); cands.push(m); }
+    }
+  }
+  const bitsOf=m=>{ const b=[]; for(let i=0;i<M;i++) if(m&(1<<i)) b.push(i); return b; };
+  const tl=new Int32Array(cands.length*S);
+  cands.forEach((m,ci)=>{ const b=bitsOf(m); for(let s=0;s<S;s++){ let tm=0; for(const p of sub[s]) tm|=(1<<b[p]); tl[ci*S+s]=tIndex.get(tm); } });
+  const cov=new Uint8Array(T); let left=T;
+  const heapG=new Int32Array(cands.length), heapC=new Int32Array(cands.length); let hn=0;
+  const better=(i,j)=>heapG[i]>heapG[j]||(heapG[i]===heapG[j]&&heapC[i]<heapC[j]);
+  const swap=(i,j)=>{ let t=heapG[i]; heapG[i]=heapG[j]; heapG[j]=t; t=heapC[i]; heapC[i]=heapC[j]; heapC[j]=t; };
+  const push=(g,c)=>{ let i=hn++; heapG[i]=g; heapC[i]=c; while(i>0){ const p=(i-1)>>1; if(better(i,p)){ swap(i,p); i=p; } else break; } };
+  const pop=()=>{ const g=heapG[0],c=heapC[0]; hn--; if(hn>0){ heapG[0]=heapG[hn]; heapC[0]=heapC[hn]; let i=0; while(true){ const l=2*i+1,r=l+1; let b=i; if(l<hn&&better(l,b)) b=l; if(r<hn&&better(r,b)) b=r; if(b===i) break; swap(i,b); i=b; } } return [g,c]; };
+  for(let c=0;c<cands.length;c++) push(S,c);
+  const chosen=[], used=new Set();
+  const take=m=>{ if(used.has(m)) return; used.add(m); chosen.push(m); const b=bitsOf(m);
+    combosIdx(b.length,Y,a=>{ let tm=0; for(const p of a) tm|=(1<<b[p]); const id=tIndex.get(tm); if(!cov[id]){ cov[id]=1; left--; } }); };
+  while(left>0&&hn>0){
+    const top=pop(); const c=top[1];
+    let g=0; for(let s=0;s<S;s++) if(!cov[tl[c*S+s]]) g++;
+    if(g===0) continue;
+    if(g===top[0]) take(cands[c]); else push(g,c);
+  }
+  if(left>0){
+    const tm=[]; tIndex.forEach((id,m)=>{ tm[id]=m; });
+    for(let id=0;id<T;id++){
+      if(cov[id]) continue;
+      let m=tm[id], cnt=Y;
+      for(let i=0;i<M&&cnt<k;i++){ if(!(m&(1<<i))){ m|=(1<<i); cnt++; } }
+      take(m);
+    }
+  }
+  return chosen.map(m=>bitsOf(m).map(i=>nums[i]));
+}
+function checkGuarantee(nums,bets,Y){
+  const M=nums.length; let ok=true;
+  combosIdx(M,Y,a=>{ if(!ok) return; const s=a.map(i=>nums[i]); if(!bets.some(b=>s.every(x=>b.indexOf(x)>=0))) ok=false; });
+  return ok;
 }
 
 function classifyField(draws,idx,field,N,k){
@@ -599,10 +850,9 @@ function classifyField(draws,idx,field,N,k){
   const cc=[0,0,0]; items.forEach(it=>cc[it.group]++);
   return {items:items,comp:cc.join('-'),gs:gs};
 }
-
-function weekdayCounts(draws,wd,field,N){
+function calCounts(draws,dim,val,field,N){
   const cnt=new Array(N+1).fill(0); let tot=0;
-  for(const d of draws){ if(wdOf(d.date)===wd){ tot++; for(const x of d[field]) cnt[x]++; } }
+  for(const d of draws){ if(calKey(dim,ctxOf(d))===val){ tot++; for(const x of d[field]) cnt[x]++; } }
   return {cnt:cnt,tot:tot};
 }
 // ==LOGIC END==
@@ -613,15 +863,19 @@ const clampN=(x,a,b)=>Math.min(b,Math.max(a,x));
 const fmt=new Intl.NumberFormat('pl-PL');
 const dec=(x,d)=>x.toFixed(d).replace('.',',');
 const WD=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
-const WDA=['niedziele','poniedziałki','wtorki','środy','czwartki','piątki','soboty'];
 const WDP=['w niedziele','w poniedziałki','we wtorki','w środy','w czwartki','w piątki','w soboty'];
+const MON=['','styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+const MONP=['','w styczniu','w lutym','w marcu','w kwietniu','w maju','w czerwcu','w lipcu','w sierpniu','we wrześniu','w październiku','w listopadzie','w grudniu'];
 const GROUPS=['Najczęstsze','Średnie','Najrzadsze'];
-const LABELS={model:'Model uczący się',hot:'Najczęściej losowane',hot30:'Gorące w ostatnich 30',cold:'Najrzadziej losowane',overdue:'Najdłużej nie losowane',weekday:'Najczęstsze w dniu losowania',pattern:'Schemat grup',random:'Czysto losowa'};
+const LABELS={best:'Najlepsze całe kupony',model:'Model uczący się',hot:'Najczęściej losowane',hot30:'Gorące w ostatnich 30',cold:'Najrzadziej losowane',overdue:'Najdłużej nie losowane',weekday:'Najczęstsze w dniu tygodnia',month:'Najczęstsze w miesiącu',pattern:'Schemat grup',random:'Czysto losowa'};
 function plZak(n){ if(n===1) return 'zakład'; const a=n%10,b=n%100; return (a>=2&&a<=4&&!(b>=12&&b<=14))?'zakłady':'zakładów'; }
 function plDate(iso){ if(!iso) return '—'; const p=iso.split('-'); return p[2]+'.'+p[1]+'.'+p[0]; }
 function ballsHTML(nums,cls){ return nums.map(x=>'<span class="ball'+(cls?' '+cls:'')+'">'+pad(x)+'</span>').join(''); }
+function calLabel(dim,v){ return dim==='wd'?WD[v]:dim==='mo'?MON[v]:dim==='dm'?v+'. dzień miesiąca':'godz. '+pad(v)+':00–'+pad(v)+':59'; }
+function calIn(dim,v){ return dim==='wd'?WDP[v]:dim==='mo'?MONP[v]:dim==='dm'?(v===2?'we':'w')+' '+v+'. dniu miesiąca':'o godz. '+pad(v)+':00–'+pad(v)+':59'; }
+function intVal(id,def,min){ let v=parseInt($(id).value,10); if(!isFinite(v)) v=def; if(v<min) v=min; $(id).value=v; return v; }
 
-const S={game:'lotto',tab:'gen',data:{},eng:{},last:null,anaIdx:{},wd:{},pick:{}};
+const S={game:'lotto',tab:'gen',data:{},eng:{},last:null,anaIdx:{},cal:{},pick:{},sel:{},sysType:{}};
 function pickOf(g){ return g.pickMax?(S.pick[g.key]||g.pickDef):g.k; }
 function whenOf(d){ return plDate(d.date)+(d.time?' '+d.time:''); }
 const D=()=>{ const d=S.data[S.game]; return d&&d.status==='ok'?d.draws:[]; };
@@ -640,13 +894,13 @@ async function loadGame(key){
   S.data[key]={status:'missing',draws:[]};
 }
 
-function engReady(key){ const e=S.eng[key]; return !!(e&&e.pick===pickOf(GAMES[key])); }
+function engReady(key){ const e=S.eng[key]; return !!(e&&e.pick===pickOf(GAMES[key])&&(!GAMES[key].live||e.hr===new Date().getHours())); }
 function engine(key){
   if(engReady(key)) return S.eng[key];
-  const g=GAMES[key], draws=S.data[key].draws, nd=nextDrawDate(draws,new Date()), P=pickOf(g);
-  const main=learn(draws,g.n,g.k,'nums',{evalN:500,bets:1,nextWd:nd.wd,pick:P});
-  const extra=g.e?learn(draws,g.m,g.e,'extra',{evalN:0,nextWd:nd.wd}):null;
-  S.eng[key]={main:main,extra:extra,next:nd,pick:P};
+  const g=GAMES[key], draws=S.data[key].draws, nc=nextCtx(g,draws,new Date()), P=pickOf(g);
+  const main=learn(draws,g.n,g.k,'nums',{evalN:500,bets:1,next:nc,pick:P});
+  const extra=g.e?learn(draws,g.m,g.e,'extra',{evalN:0,next:nc}):null;
+  S.eng[key]={main:main,extra:extra,next:nc,pick:P,hr:new Date().getHours()};
   return S.eng[key];
 }
 
@@ -659,68 +913,60 @@ function tabKeys(container){
     tabs[i].focus(); tabs[i].click(); e.preventDefault();
   });
 }
-
 function buildGameTabs(){
   const box=$('gameTabs'); box.innerHTML='';
   Object.keys(GAMES).forEach(function(key){
     const b=document.createElement('button');
-    b.className='tab'; b.type='button'; b.setAttribute('role','tab'); b.id='game-'+key; b.textContent=GAMES[key].label;
+    b.className='chip'; b.type='button'; b.setAttribute('role','tab'); b.id='game-'+key; b.textContent=GAMES[key].label;
     b.addEventListener('click',function(){ setGame(key); });
     box.appendChild(b);
   });
   tabKeys(box);
 }
-
 function setGame(key){
   S.game=key; const g=GAMES[key];
   Object.keys(GAMES).forEach(function(k){ const b=$('game-'+k), on=k===key; b.setAttribute('aria-selected',on?'true':'false'); b.tabIndex=on?0:-1; });
-  $('nBets').max=g.maxBets; if(+$('nBets').value>g.maxBets) $('nBets').value=g.maxBets;
   $('extraWrap').hidden=!g.e;
   $('pickField').hidden=!g.pickMax;
   if(g.pickMax){ let o=''; for(let p=g.pickMin;p<=g.pickMax;p++) o+='<option value="'+p+'"'+(p===pickOf(g)?' selected':'')+'>'+p+'</option>'; $('pickSel').innerHTML=o; }
-  if(!S.data[key]){
-    loadGame(key).then(function(){ if(S.game===key) refreshAll(); });
-  }
+  const hrOpt=$('calDim').querySelector('option[value="hr"]'); if(hrOpt) hrOpt.hidden=!g.live;
+  if(!g.live&&$('calDim').value==='hr') $('calDim').value='wd';
+  $('sysOut').dataset.done='';
+  if(!S.data[key]) loadGame(key).then(function(){ if(S.game===key) refreshAll(); });
   refreshAll();
 }
-
 function emptyMsg(){
   const st=S.data[S.game]?S.data[S.game].status:'loading';
   if(st==='loading') return '<p class="hint empty">Wczytuję wyniki…</p>';
-  return '<p class="hint warn empty">Nie znalazłem wyników dla tej gry. Aplikacja czyta je z folderu data w repozytorium na GitHubie. Wejdź tam w zakładkę Actions, wybierz „Aktualizacja wyników” i kliknij „Run workflow”, a po kilku minutach odśwież tę stronę.</p>';
+  return '<div class="card"><p class="warn" style="margin:0">Nie znalazłem wyników dla tej gry. Aplikacja czyta je z folderu data w repozytorium na GitHubie. Wejdź tam w zakładkę Actions, wybierz „Aktualizacja wyników” i kliknij „Run workflow”, a po kilku minutach odśwież tę stronę.</p></div>';
 }
+function refreshAll(){ renderData(); renderTab(); }
 
-function refreshAll(){
-  renderData();
-  renderTab();
-}
+const OUT={gen:'coupons',sys:'sysOut',model:'modelOut',ana:'anaOut',cal:'calOut',stats:'lists',bt:'btOut'};
 function renderTab(){
   const t=S.tab, ok=D().length>0;
-  const fn={gen:renderGen,ana:renderAna,wd:renderWd,model:renderModel,stats:renderStats,bt:renderBt}[t];
+  const fn={gen:renderGen,sys:renderSys,ana:renderAna,cal:renderCal,model:renderModel,stats:renderStats,bt:renderBt}[t];
   if(!ok){
     const msg=emptyMsg();
-    if(t==='gen'){ $('coupons').innerHTML=msg; $('oddsLine').textContent=''; $('rankBox').hidden=true; $('copyBtn').hidden=true; $('stratHint').textContent=''; }
-    else if(t==='ana') $('anaOut').innerHTML=msg;
-    else if(t==='wd') $('wdOut').innerHTML=msg;
-    else if(t==='model') $('modelOut').innerHTML=msg;
-    else if(t==='stats'){ ['heat','heatExtra','chiBox','profileBox','patBox'].forEach(id=>$(id).innerHTML=''); $('heatLegend').textContent=''; $('lists').innerHTML=msg; }
-    else if(t==='bt') $('btOut').innerHTML=msg;
+    if(t==='gen'){ $('genSummary').innerHTML=''; $('rankBox').hidden=true; $('copyCard').hidden=true; $('stratHint').textContent=''; }
+    if(t==='stats'){ ['heat','heatExtra','chiBox','profileBox','patBox'].forEach(id=>$(id).innerHTML=''); $('heatLegend').textContent=''; }
+    if(t==='sys'){ $('picker').innerHTML=''; $('sysCount').textContent=''; }
+    $(OUT[t]).innerHTML=msg;
     return;
   }
-  const needsEngine=(t==='model'||t==='ana'||(t==='gen'&&($('strategy').value==='model'||$('strategy').value==='pattern')));
+  const sv=$('strategy').value;
+  const needsEngine=(t==='model'||t==='ana'||t==='sys'||(t==='gen'&&(sv==='model'||sv==='pattern'||sv==='best')));
   if(needsEngine&&!engReady(S.game)){
-    const out={gen:'coupons',ana:'anaOut',model:'modelOut'}[t];
-    $(out).innerHTML='<p class="hint empty">Model uczy się na '+fmt.format(D().length)+' losowaniach…</p>';
+    $(OUT[t]).innerHTML='<p class="hint empty">Model uczy się na '+fmt.format(D().length)+' losowaniach…</p>';
     const key=S.game;
     setTimeout(function(){ engine(key); if(S.game===key&&S.tab===t) fn(); },30);
     return;
   }
   fn();
 }
-
 function showTab(t){
   S.tab=t;
-  ['gen','ana','wd','model','stats','bt'].forEach(function(x){
+  Object.keys(OUT).forEach(function(x){
     $('panel-'+x).hidden=x!==t;
     const b=$('tab-'+x); b.setAttribute('aria-selected',x===t?'true':'false'); b.tabIndex=x===t?0:-1;
   });
@@ -731,40 +977,45 @@ function showTab(t){
 function renderData(){
   const g=G(), st=S.data[S.game]?S.data[S.game].status:'loading', draws=D();
   if(st!=='ok'){
-    $('dataInfo').innerHTML=st==='loading'?'<span class="pill wait">Wczytuję</span>Pobieram wyniki '+g.name+'…':'<span class="pill wait">Brak danych</span>Nie ma jeszcze pliku z wynikami '+g.name+'.';
-    $('lastDraw').innerHTML='';
+    $('nextDate').textContent=g.name;
+    $('dataInfo').innerHTML='<span class="status wait">'+(st==='loading'?'Wczytuję wyniki':'Brak pliku z wynikami')+'</span>';
+    $('lastBalls').innerHTML=''; $('lastLbl').textContent='Ostatnie losowanie';
     return;
   }
-  const first=draws[0], last=draws[draws.length-1], nd=nextDrawDate(draws,new Date());
-  $('dataInfo').innerHTML='<span class="pill ok">Automatycznie</span>'+fmt.format(draws.length)+' losowań od '+plDate(first.date)+' do '+whenOf(last)+'.'+(g.live?' Losowania co 4 minuty, plik odświeża się trzy razy dziennie.':(nd.iso?' Najbliższe losowanie: '+WD[nd.wd]+' '+plDate(nd.iso)+'.':''));
-  $('lastDraw').innerHTML='<div class="hint" style="margin-bottom:4px">Ostatnie losowanie, '+whenOf(last)+'</div><div class="balls">'+ballsHTML(last.nums,'sm')+(last.extra.length?'<span class="sep" aria-hidden="true"></span>'+ballsHTML(last.extra,'sm euro'):'')+'</div>';
+  const first=draws[0], last=draws[draws.length-1], nc=nextCtx(g,draws,new Date());
+  $('nextDate').textContent=g.live?'Co 4 minuty':(nc.iso?WD[nc.wd].charAt(0).toUpperCase()+WD[nc.wd].slice(1)+', '+plDate(nc.iso):'—');
+  $('dataInfo').innerHTML='<span class="status">'+fmt.format(draws.length)+' losowań w bazie</span><br>od '+plDate(first.date)+' do '+whenOf(last)+(g.live?'. Wyniki odświeżają się trzy razy dziennie.':'.');
+  $('lastLbl').textContent='Ostatnie losowanie · '+whenOf(last);
+  $('lastBalls').innerHTML=ballsHTML(last.nums,g.k>10?'sm':'')+(last.extra.length?'<span class="sep" aria-hidden="true"></span>'+ballsHTML(last.extra,'euro'):'');
 }
 
-/* ---------- generator ---------- */
+/* ---------- typowanie ---------- */
 const HINTS={
-  model:'Liczby z najwyższą oceną modelu uczącego się (zakładka „Model uczący się” pokazuje, jak ją liczy). Kolejne zakłady biorą kolejne miejsca z rankingu.',
-  hot:'Liczby, które padały najczęściej w wybranym zakresie historii. Zakład A to miejsca 1–{k} w rankingu, zakład B kolejne i tak dalej.',
-  hot30:'Liczby, które padały najczęściej w ostatnich 30 losowaniach. Przy remisie decyduje cała historia.',
-  cold:'Liczby, które padały najrzadziej w wybranym zakresie historii.',
-  overdue:'Liczby, które najdłużej nie wypadły. Zakład A to najdłuższe przerwy.',
+  best:'Aplikacja tworzy dziesiątki tysięcy całych zakładów i ocenia każdy z nich na trzy sposoby: jak wysoko model ocenia jego liczby, jak bardzo zakład przypomina układy, które naprawdę padały (suma, parzyste, niskie, ciągi, dziesiątki) i jak rzadko gracze typują podobne zestawy. Na kupon trafiają najwyżej ocenione zakłady, które różnią się między sobą, żeby obejmowały więcej liczb.',
+  model:'Liczby z najwyższą oceną modelu. Zakład A to miejsca 1–{k} rankingu, zakład B kolejne i tak dalej.',
+  hot:'Liczby, które padały najczęściej w wybranym zakresie. Zakład A to miejsca 1–{k} rankingu, zakład B kolejne.',
+  hot30:'Liczby, które padały najczęściej w ostatnich 30 losowaniach.',
+  cold:'Liczby, które padały najrzadziej w wybranym zakresie.',
+  overdue:'Liczby, które najdłużej nie wypadły.',
   weekday:'Liczby, które najczęściej padały w ten sam dzień tygodnia co najbliższe losowanie.',
-  pattern:'Zakład zbudowany według najczęstszego układu grup z historii, np. 2 najczęstsze, 2 średnie i 2 najrzadsze. W każdej grupie biorę liczby od góry rankingu.',
+  month:'Liczby, które najczęściej padały w tym samym miesiącu co najbliższe losowanie.',
+  pattern:'Zakład według najczęstszego układu grup z historii, np. 2 najczęstsze, 2 średnie i 2 najrzadsze.',
   random:'Liczby losowane od nowa przy każdym kliknięciu.'
 };
 function genRanking(key,g,draws,W){
   const st=computeStats(W?draws.slice(-W):draws,g), all=computeStats(draws,g);
   let order,val,eorder,eval_;
-  const E=g.e;
+  const E=g.e, nc=nextCtx(g,draws,new Date());
   if(key==='hot'){ order=rankOrder(g.n,st.cnt,all.cnt); val=x=>st.cnt[x]+'×'; if(E){ eorder=rankOrder(g.m,st.ecnt,all.ecnt); eval_=x=>st.ecnt[x]+'×'; } }
   else if(key==='cold'){ order=rankOrder(g.n,st.cnt.map(v=>-v),null); val=x=>st.cnt[x]+'×'; if(E){ eorder=rankOrder(g.m,st.ecnt.map(v=>-v),null); eval_=x=>st.ecnt[x]+'×'; } }
   else if(key==='overdue'){ order=rankOrder(g.n,all.gap,null); val=x=>all.gap[x]+' losowań temu'; if(E){ eorder=rankOrder(g.m,all.egap,null); eval_=x=>all.egap[x]+' losowań temu'; } }
   else if(key==='hot30'){ const r=computeStats(draws.slice(-30),g); order=rankOrder(g.n,r.cnt,all.cnt); val=x=>r.cnt[x]+'× w 30'; if(E){ eorder=rankOrder(g.m,r.ecnt,all.ecnt); eval_=x=>r.ecnt[x]+'× w 30'; } }
-  else if(key==='weekday'){
-    const nd=nextDrawDate(draws,new Date()), wd=nd.wd;
-    const w=weekdayCounts(draws,wd,'nums',g.n); order=rankOrder(g.n,w.cnt,all.cnt); val=x=>w.cnt[x]+'× '+WDP[wd];
-    if(E){ const we=weekdayCounts(draws,wd,'extra',g.m); eorder=rankOrder(g.m,we.cnt,all.ecnt); eval_=x=>we.cnt[x]+'×'; }
+  else if(key==='weekday'||key==='month'){
+    const dim=key==='weekday'?'wd':'mo', v=calKey(dim,nc);
+    const w=calCounts(draws,dim,v,'nums',g.n); order=rankOrder(g.n,w.cnt,all.cnt); val=x=>w.cnt[x]+'× '+calIn(dim,v);
+    if(E){ const we=calCounts(draws,dim,v,'extra',g.m); eorder=rankOrder(g.m,we.cnt,all.ecnt); eval_=x=>we.cnt[x]+'×'; }
   }
-  else if(key==='model'||key==='pattern'){
+  else {
     const en=engine(S.game), p=en.main.probs;
     order=rankOrder(g.n,p,all.cnt); val=x=>dec(p[x]*100,2)+'%';
     if(key==='pattern'){ order=en.main.freqOrder; val=x=>all.cnt[x]+'×'; }
@@ -774,75 +1025,173 @@ function genRanking(key,g,draws,W){
 }
 function randomPick(N,k){ const s=new Set(); while(s.size<k) s.add(1+Math.floor(Math.random()*N)); return Array.from(s).sort((a,b)=>a-b); }
 function histCheck(nums,draws){ const set=new Set(nums); let nb=0,best=0; for(const d of draws){ let h=0; for(const x of d.nums) if(set.has(x)) h++; if(h>best){ best=h; nb=1; } else if(h===best) nb++; } return {nb:nb,best:best}; }
+function scoreHTML(label,v){ return '<div class="score">'+label+' <b>'+v+'/100</b><div class="bar" aria-hidden="true"><span style="width:'+Math.max(3,v)+'%"></span></div></div>'; }
+function oddsText(g,P,bets){
+  const total=comb(g.n,P)/comb(g.k,P)*(g.e?comb(g.m,g.e):1);
+  return (g.pickMax?'Szansa, że zakład trafi wszystkie '+P+' liczb':'Szansa na główną wygraną')+': 1 do '+fmt.format(Math.round(total))+' na zakład'+(bets>1?', 1 do '+fmt.format(Math.round(total/bets))+' dla wszystkich '+fmt.format(bets)+' '+plZak(bets)+' razem':'')+'.';
+}
 
 function renderGen(){
   const g=G(), draws=D(), key=$('strategy').value;
-  const nc=clampN(parseInt($('nCoupons').value,10)||1,1,10), nb=clampN(parseInt($('nBets').value,10)||1,1,g.maxBets);
+  const nc=clampN(intVal('nCoupons',2,1),1,1000), nb=clampN(intVal('nBets',5,1),1,100);
   $('nCoupons').value=nc; $('nBets').value=nb;
   $('winField').hidden=!(key==='hot'||key==='cold');
-  const P=pickOf(g);
+  const P=pickOf(g), W=intVal('genWin',0,0);
   $('stratHint').textContent=HINTS[key].replace('{k}',P);
-  const W=parseInt($('genWin').value,10)||0;
-  const R=key==='random'?null:genRanking(key,g,draws,W);
-  const en=key==='pattern'?engine(S.game):null;
-  const coupons=[]; let gi=0, wrapped=false;
-  for(let c=0;c<nc;c++){
-    const bets=[];
-    for(let b=0;b<nb;b++,gi++){
+  const total=nc*nb;
+  let list=[], R=null, en=null, wrapped=false;
+  if(key==='best'){
+    en=engine(S.game);
+    const last=draws[draws.length-1];
+    const res=bestCoupons({N:g.n,k:g.k,P:P,probs:en.main.probs,draws:draws,count:total,seed:hashStr(S.game+'|'+last.date+'|'+last.time+'|'+last.nums.join(',')+'|'+P),
+      extra:g.e?{M:g.m,E:g.e,probs:en.extra.probs}:null});
+    list=res.map(r=>({nums:r.nums,extra:r.extra,pct:r.pct,ranks:''}));
+  } else {
+    if(key!=='random') R=genRanking(key,g,draws,W);
+    if(key==='pattern') en=engine(S.game);
+    for(let gi=0;gi<total;gi++){
       let nums,extra=[],ranks='';
       if(key==='random'){ nums=randomPick(g.n,P); if(g.e) extra=randomPick(g.m,g.e); }
       else if(key==='pattern'){ const ck=scaleComp(en.main.bestKey,P); nums=patternBet(en.main.freqOrder,en.main.gs,ck,gi); if(g.e) extra=block(R.eorder,g.e,gi); ranks='Układ: '+compText(ck); }
-      else {
-        nums=block(R.order,P,gi); if(g.e) extra=block(R.eorder,g.e,gi);
-        const a=gi*P+1, z=(gi+1)*P; if(z>g.n) wrapped=true; ranks=P===1?'Miejsce '+a+' w rankingu':'Miejsca '+a+'–'+z+' w rankingu';
-      }
-      bets.push({nums:nums,extra:extra,ranks:ranks,hist:histCheck(nums,draws)});
+      else { nums=block(R.order,P,gi); if(g.e) extra=block(R.eorder,g.e,gi); const a=gi*P+1,z=(gi+1)*P; if(z>g.n) wrapped=true; ranks=P===1?'Miejsce '+a+' w rankingu':'Miejsca '+a+'–'+z+' w rankingu'; }
+      list.push({nums:nums,extra:extra,ranks:ranks});
     }
-    coupons.push(bets);
   }
+  const doHist=total<=200&&draws.length*g.k*total<4e7;
+  if(doHist) list.forEach(b=>{ b.hist=histCheck(b.nums,draws); });
+  const coupons=[]; for(let c=0;c<nc;c++) coupons.push(list.slice(c*nb,(c+1)*nb));
   S.last=coupons;
-  const total=comb(g.n,P)/comb(g.k,P)*(g.e?comb(g.m,g.e):1), all=nc*nb;
-  $('oddsLine').textContent=(g.pickMax?'Szansa na trafienie wszystkich '+P+' liczb':'Szansa na główną wygraną')+': 1 do '+fmt.format(Math.round(total/all))+' przy '+all+(all===1?' zakładzie':' zakładach')+'. Pojedynczy zakład: 1 do '+fmt.format(Math.round(total))+'.';
+  const cover=new Set(); list.forEach(b=>b.nums.forEach(x=>cover.add(x)));
+  let sum='<div class="card"><div class="stats3">'
+    +'<div><div class="eyebrow">Zakładów</div><div class="big-num">'+fmt.format(list.length)+'</div></div>'
+    +'<div><div class="eyebrow">Różnych liczb</div><div class="big-num">'+cover.size+' <span class="hint" style="font-size:1rem">z '+g.n+'</span></div></div>'
+    +'<div><div class="eyebrow">Sposób</div><div style="font-weight:800;font-size:1.05rem;margin-top:.2rem">'+LABELS[key]+'</div></div>'
+    +'</div><p class="odds" style="margin:.8rem 0 0">'+oddsText(g,P,list.length)+'</p>'
+    +(key!=='random'?'<p class="hint" style="margin:.3rem 0 0">Te same wyniki dają zawsze te same zakłady. Zmienią się po kolejnym losowaniu.</p>':'')
+    +(wrapped?'<p class="hint warn" style="margin:.3rem 0 0">Ranking ma '+g.n+' liczb, więc dalsze zakłady zaczynają go od początku.</p>':'')
+    +(key==='best'&&list.length<total?'<p class="hint warn" style="margin:.3rem 0 0">Udało się zbudować '+list.length+' różniących się zakładów.</p>':'')+'</div>';
+  $('genSummary').innerHTML=sum;
   let html='';
-  coupons.forEach(function(bets,ci){
-    html+='<article class="ticket"><header><span>Kupon '+(ci+1)+'</span><span>'+bets.length+' '+plZak(bets.length)+'</span></header>';
+  const showN=Math.min(coupons.length,200);
+  for(let ci=0;ci<showN;ci++){
+    const bets=coupons[ci];
+    const best=key==='best'?Math.max.apply(null,bets.map(b=>b.pct.total)):null;
+    html+='<article class="ticket"><header><b>Kupon '+(ci+1)+'</b>'+(best!=null?'<span class="pill'+(best>=95?' gold':'')+'">ocena do '+best+'/100</span>':'<span>'+bets.length+' '+plZak(bets.length)+'</span>')+'</header>';
     bets.forEach(function(b,bi){
-      html+='<div class="bet"><span class="letter">'+String.fromCharCode(65+bi)+'</span><div class="balls">'+ballsHTML(b.nums);
-      if(b.extra.length) html+='<span class="sep" aria-hidden="true"></span>'+ballsHTML(b.extra,'euro');
-      html+='</div><span class="hist">'+(b.ranks?b.ranks+' · ':'')+'w historii najwięcej '+b.hist.best+' z '+b.nums.length+' trafień ('+fmt.format(b.hist.nb)+'×)</span></div>';
+      html+='<div class="bet"><span class="letter">'+(bi<26?String.fromCharCode(65+bi):bi+1)+'</span><div class="balls">'+ballsHTML(b.nums,P>8?'sm':'');
+      if(b.extra.length) html+='<span class="sep" aria-hidden="true"></span>'+ballsHTML(b.extra,'euro'+(P>8?' sm':''));
+      html+='</div>';
+      if(b.pct) html+='<div class="scores">'+scoreHTML('Model',b.pct.model)+(b.pct.profile!=null?scoreHTML('Układ',b.pct.profile):'')+scoreHTML('Unikalność',b.pct.uniq)+scoreHTML('Razem',b.pct.total)+'</div>';
+      const meta=[]; if(b.ranks) meta.push(b.ranks); if(b.hist) meta.push('w historii najwięcej '+b.hist.best+' z '+b.nums.length+' trafień ('+fmt.format(b.hist.nb)+'×)');
+      if(meta.length) html+='<span class="meta">'+meta.join(' · ')+'</span>';
+      html+='</div>';
     });
     html+='</article>';
-  });
-  if(wrapped) html='<p class="hint warn" style="grid-column:1/-1">Ranking ma tylko '+g.n+' liczb, więc dalsze zakłady zaczynają ranking od początku.</p>'+html;
-  if(key!=='random') html='<p class="hint" style="grid-column:1/-1">Te same wyniki dają zawsze te same liczby. Zmienią się po kolejnym losowaniu.</p>'+html;
-  $('coupons').innerHTML=html;
-  $('copyBtn').hidden=false; $('copyBox').hidden=true;
-  // ranking
-  const box=$('rankBox');
-  if(!R||key==='pattern'){
-    if(key==='pattern'){
-      const m=en.main, gs=m.gs, fo=m.freqOrder;
-      box.hidden=false;
-      box.innerHTML='<h3>Grupy liczb według częstości</h3><div class="legend"><span><i class="dot g0"></i>Najczęstsze ('+gs[0]+')</span><span><i class="dot g1"></i>Średnie ('+gs[1]+')</span><span><i class="dot g2"></i>Najrzadsze ('+gs[2]+')</span></div><div class="balls">'+fo.map((x,i)=>'<span class="ball sm g'+groupOf(i,gs)+'">'+pad(x)+'</span>').join('')+'</div><p class="hint">Najczęstszy układ w historii: '+compText(m.bestKey)+' ('+dec(m.comp[m.bestKey]/m.compN*100,1)+'% losowań).</p>';
-    } else box.hidden=true;
-    return;
   }
-  box.hidden=false;
-  const top=R.order.slice(0,Math.min(g.n,24));
-  box.innerHTML='<h3>Ranking: '+LABELS[key]+(W&&(key==='hot'||key==='cold')?' (ostatnie '+W+')':'')+'</h3><div class="rank">'+top.map((x,i)=>'<div><span class="mono" style="color:var(--muted);width:1.6rem;text-align:right">'+(i+1)+'.</span><span class="ball sm">'+pad(x)+'</span><small>'+R.val(x)+'</small></div>').join('')+'</div>'
-    +(g.e?'<h3 style="margin-top:.8rem">Liczby Euro</h3><div class="rank">'+R.eorder.map((x,i)=>'<div><span class="mono" style="color:var(--muted);width:1.6rem;text-align:right">'+(i+1)+'.</span><span class="ball sm euro">'+pad(x)+'</span><small>'+R.eval(x)+'</small></div>').join('')+'</div>':'');
+  if(coupons.length>showN) html+='<div class="card" style="grid-column:1/-1"><p class="hint" style="margin:0">Pokazuję 200 kuponów. Wszystkie '+fmt.format(coupons.length)+' skopiujesz przyciskiem poniżej.</p></div>';
+  $('coupons').innerHTML=html;
+  $('copyCard').hidden=false; $('copyBox').hidden=true; $('copyMsg').textContent='';
+  const box=$('rankBox');
+  if(key==='best'){
+    box.hidden=false;
+    box.innerHTML='<h3>Co znaczą oceny</h3><div class="stack" style="gap:8px">'
+      +'<p style="margin:0"><b>Model:</b> jak wysoko model ocenia liczby tego zakładu na najbliższe losowanie.</p>'
+      +(P===g.k?'<p style="margin:0"><b>Układ:</b> jak często w historii padały losowania o takiej samej sumie, liczbie parzystych i niskich, ciągach i rozkładzie na dziesiątki.</p>':'')
+      +'<p style="margin:0"><b>Unikalność:</b> jak rzadko gracze wybierają podobne zestawy (daty urodzin, ciągi, wzory, liczby z poprzedniego losowania). Przy wygranej dzielisz pulę z mniejszą liczbą osób.</p>'
+      +'<p class="hint" style="margin:0">Ocena 80/100 znaczy, że zakład wypadł lepiej niż 80% z '+fmt.format(Math.min(60000,Math.max(6000,total*60)))+' sprawdzonych zakładów.</p></div>';
+  } else if(key==='pattern'){
+    const m=en.main, gs=m.gs, fo=m.freqOrder; box.hidden=false;
+    box.innerHTML='<h3>Grupy liczb według częstości</h3><div class="legend"><span><i class="dot g0"></i>Najczęstsze ('+gs[0]+')</span><span><i class="dot g1"></i>Średnie ('+gs[1]+')</span><span><i class="dot g2"></i>Najrzadsze ('+gs[2]+')</span></div><div class="balls">'+fo.map((x,i)=>'<span class="ball sm g'+groupOf(i,gs)+'">'+pad(x)+'</span>').join('')+'</div><p class="hint">Najczęstszy układ w historii: '+compText(m.bestKey)+' ('+dec(m.comp[m.bestKey]/m.compN*100,1)+'% losowań).</p>';
+  } else if(R){
+    box.hidden=false;
+    const top=R.order.slice(0,Math.min(g.n,30));
+    box.innerHTML='<h3>Ranking: '+LABELS[key]+(W&&(key==='hot'||key==='cold')?' (ostatnie '+W+')':'')+'</h3><div class="rank">'+top.map((x,i)=>'<div><em>'+(i+1)+'.</em><span class="ball sm">'+pad(x)+'</span><small>'+R.val(x)+'</small></div>').join('')+'</div>'
+      +(g.e?'<h3 style="margin-top:.8rem">Liczby Euro</h3><div class="rank">'+R.eorder.map((x,i)=>'<div><em>'+(i+1)+'.</em><span class="ball sm euro">'+pad(x)+'</span><small>'+R.eval(x)+'</small></div>').join('')+'</div>':'');
+  } else box.hidden=true;
 }
+function betLine(b){ return b.nums.map(pad).join(' ')+(b.extra&&b.extra.length?' | '+b.extra.map(pad).join(' '):''); }
 function couponsText(){
   if(!S.last) return '';
-  return S.last.map(function(bets,ci){
-    return 'Kupon '+(ci+1)+'\n'+bets.map(function(b,bi){ return String.fromCharCode(65+bi)+': '+b.nums.map(pad).join(' ')+(b.extra.length?' | '+b.extra.map(pad).join(' '):''); }).join('\n');
-  }).join('\n\n');
+  return S.last.map((bets,ci)=>'Kupon '+(ci+1)+'\n'+bets.map((b,bi)=>(bi<26?String.fromCharCode(65+bi):bi+1)+': '+betLine(b)).join('\n')).join('\n\n');
 }
-function copyCoupons(){
-  const text=couponsText(), btn=$('copyBtn');
-  const done=function(){ btn.textContent='Skopiowano'; setTimeout(function(){ btn.textContent='Kopiuj kupony'; },1600); };
-  const fallback=function(){ $('copyBox').hidden=false; const ta=$('copyArea'); ta.value=text; ta.focus(); ta.select(); };
+function copyText(text,msgId,boxId,areaId){
+  const fallback=function(){ $(boxId).hidden=false; const ta=$(areaId); ta.value=text; ta.focus(); ta.select(); };
+  const done=function(){ $(msgId).textContent='Skopiowano'; setTimeout(function(){ $(msgId).textContent=''; },1800); };
   try{ navigator.clipboard.writeText(text).then(done,fallback); }catch(e){ fallback(); }
+}
+
+/* ---------- systemy ---------- */
+function sysK(g){ return pickOf(g); }
+function selOf(g){
+  if(!S.sel[g.key]){
+    const en=engine(g.key), def=g.live?Math.min(g.n,pickOf(g)+4):(g.k===6?10:9);
+    S.sel[g.key]=new Set(rankOrder(g.n,en.main.probs,null).slice(0,def));
+  }
+  return S.sel[g.key];
+}
+function renderSysOptions(g,M){
+  const k=sysK(g), cur=S.sysType[g.key]||$('sysType').value;
+  let o='';
+  if(M>k) o+='<option value="full">Pełny: wszystkie '+fmt.format(comb(M,k))+' '+plZak(comb(M,k))+'</option>';
+  for(let Y=k-1;Y>=2;Y--) if(M>k) o+='<option value="g'+Y+'">Skrócony: gwarancja '+Y+' trafień</option>';
+  if(M<=k) o='<option value="full">Jeden zakład</option>';
+  $('sysType').innerHTML=o;
+  if(cur&&$('sysType').querySelector('option[value="'+cur+'"]')) $('sysType').value=cur;
+  else if(M>k) $('sysType').value=k>=4?'g'+Math.min(k-1,3):'full';
+}
+function renderPicker(){
+  const g=G(), sel=selOf(g);
+  $('picker').style.setProperty('--cols',g.n>50?10:g.cols);
+  $('picker').className='picker'+(g.n>50?' dense':'');
+  let h=''; for(let x=1;x<=g.n;x++) h+='<button type="button" data-n="'+x+'" aria-pressed="'+(sel.has(x)?'true':'false')+'">'+x+'</button>';
+  $('picker').innerHTML=h;
+  const M=sel.size, k=sysK(g);
+  $('sysCount').textContent='Wybrano '+M+' '+(M===1?'liczbę':(M%10>=2&&M%10<=4&&!(M%100>=12&&M%100<=14)?'liczby':'liczb'))+(M<k?'. Potrzeba co najmniej '+k+'.':'.');
+  renderSysOptions(g,M);
+}
+function renderSys(){
+  renderPicker();
+  if(!$('sysOut').dataset.done) $('sysOut').innerHTML='<p class="hint">Wybierz liczby i rodzaj systemu, potem kliknij „Rozpisz system”.</p>';
+}
+function runSys(){
+  const g=G(), k=sysK(g), sel=selOf(g), nums=Array.from(sel).sort((a,b)=>a-b), M=nums.length, type=$('sysType').value;
+  S.sysType[g.key]=type;
+  const out=$('sysOut'); out.dataset.done='1';
+  if(M<k){ out.innerHTML='<div class="card"><p class="warn" style="margin:0">Wybierz co najmniej '+k+' liczb.</p></div>'; return; }
+  const full=type==='full', Y=full?k:parseInt(type.slice(1),10);
+  if(full&&comb(M,k)>300000){ out.innerHTML='<div class="card"><p class="warn" style="margin:0">To '+fmt.format(comb(M,k))+' zakładów. Przeglądarka nie zmieści tylu w jednej liście. Wybierz mniej liczb albo system skrócony.</p></div>'; return; }
+  if(!full&&comb(M,Y)>400000){ out.innerHTML='<div class="card"><p class="warn" style="margin:0">Przy '+M+' liczbach i gwarancji '+Y+' trafień trzeba sprawdzić '+fmt.format(comb(M,Y))+' kombinacji. Wybierz mniej liczb albo niższą gwarancję.</p></div>'; return; }
+  out.innerHTML='<p class="hint">Rozpisuję system…</p>';
+  setTimeout(function(){
+    const en=engine(g.key);
+    const bets=full?fullSystem(nums,k):wheelSystem(nums,k,Y,hashStr(nums.join(',')+'|'+k+'|'+Y));
+    const extra=g.e?rankOrder(g.m,en.extra.probs,null).slice(0,g.e).sort((a,b)=>a-b):[];
+    const nb=bets.length, price=parseFloat(String($('sysPrice').value).replace(',','.'));
+    const space=comb(g.n,k)*(g.e?comb(g.m,g.e):1);
+    let jackpot;
+    if(g.pickMax){ const p=comb(g.k,k)/comb(g.n,k); jackpot='Szansa, że któryś zakład trafi wszystkie '+k+' liczb: najwyżej 1 do '+fmt.format(Math.round(1/Math.min(1,p*nb)))+' (jeden zakład: 1 do '+fmt.format(Math.round(1/p))+').'; }
+    else jackpot='Szansa na główną wygraną z całym systemem: 1 do '+fmt.format(Math.round(space/nb))+' (jeden zakład: 1 do '+fmt.format(space)+').';
+    const pAll=comb(M,g.k)/comb(g.n,g.k);
+    const guar=full
+      ?(g.pickMax?'Każdy możliwy zestaw '+k+' z Twoich '+M+' liczb jest w systemie.':'Jeśli wszystkie '+g.k+' wylosowane liczby będą wśród Twoich '+M+', masz główną wygraną'+(g.e?' (przy trafionych liczbach Euro)':'')+'. Szansa, że tak się stanie: 1 do '+fmt.format(Math.round(1/pAll))+'.')
+      :'Jeśli co najmniej '+Y+' z wylosowanych liczb będzie wśród Twoich '+M+', w którymś zakładzie masz co najmniej '+Y+' trafień.';
+    let h='<div class="card"><div class="stats3">'
+      +'<div><div class="eyebrow">Zakładów</div><div class="big-num">'+fmt.format(nb)+'</div></div>'
+      +(isFinite(price)&&price>0?'<div><div class="eyebrow">Koszt</div><div class="big-num">'+dec(nb*price,2)+' zł</div></div>':'')
+      +'<div><div class="eyebrow">Twoich liczb</div><div class="big-num">'+M+'</div></div>'
+      +'</div><div class="callout" style="margin-top:12px"><b>Gwarancja.</b> '+guar+'</div>'
+      +'<p class="odds" style="margin:.8rem 0 0">'+jackpot+'</p>'
+      +(extra.length?'<p class="hint">Liczby Euro w każdym zakładzie (najlepsze według modelu): <b>'+extra.map(pad).join(' ')+'</b>.</p>':'')
+      +'</div>';
+    const show=Math.min(nb,500);
+    h+='<div class="card"><div class="btn-row" style="justify-content:space-between"><h3 style="margin:0">Zakłady</h3><span class="btn-row"><button id="sysCopy" class="btn small">Kopiuj wszystkie</button><span class="hint" id="sysCopyMsg"></span></span></div>'
+      +'<div class="betlist">'+bets.slice(0,show).map((b,i)=>'<div><em>'+(i+1)+'.</em><span>'+b.map(pad).join(' ')+(extra.length?' | '+extra.map(pad).join(' '):'')+'</span></div>').join('')+'</div>'
+      +(nb>show?'<p class="hint">Pokazuję 500 zakładów. Wszystkie '+fmt.format(nb)+' skopiujesz przyciskiem.</p>':'')
+      +'<div id="sysBox" hidden><label for="sysArea">Zaznacz i skopiuj</label><textarea id="sysArea" rows="6" readonly></textarea></div></div>';
+    out.innerHTML=h;
+    const text=bets.map((b,i)=>(i+1)+': '+b.map(pad).join(' ')+(extra.length?' | '+extra.map(pad).join(' '):'')).join('\n');
+    $('sysCopy').addEventListener('click',()=>copyText(text,'sysCopyMsg','sysBox','sysArea'));
+  },30);
 }
 
 /* ---------- analiza losowania ---------- */
@@ -868,23 +1217,22 @@ function renderAna(){
   const wd=wdOf(d.date);
   let h=recentHTML(g,draws,idx);
   h+='<div class="card"><h2>Losowanie '+whenOf(d)+(wd>=0?', '+WD[wd]:'')+'</h2>'
-    +'<p class="hint">Każdą wylosowaną liczbę porównuję z '+fmt.format(idx)+' wcześniejszymi losowaniami (tylko tym, co było wiadomo przed tym dniem).</p>'
+    +'<p class="hint">Każdą wylosowaną liczbę porównuję z '+fmt.format(idx)+' wcześniejszymi losowaniami.</p>'
     +'<div class="legend"><span><i class="dot g0"></i>Najczęstsze ('+C.gs[0]+' liczb)</span><span><i class="dot g1"></i>Średnie ('+C.gs[1]+')</span><span><i class="dot g2"></i>Najrzadsze ('+C.gs[2]+')</span></div>'
-    +'<div class="balls big-balls" style="margin:.6rem 0">'+C.items.map(it=>'<span class="ball g'+it.group+'" title="'+GROUPS[it.group]+'">'+pad(it.x)+'</span>').join('')
-    +(CE?'<span class="sep" aria-hidden="true"></span>'+CE.items.map(it=>'<span class="ball g'+it.group+'" title="Euro: '+GROUPS[it.group]+'">'+pad(it.x)+'</span>').join(''):'')+'</div>'
+    +'<div class="balls" style="margin:.6rem 0">'+C.items.map(it=>'<span class="ball '+(g.k>10?'':'lg ')+'g'+it.group+'" title="'+GROUPS[it.group]+'">'+pad(it.x)+'</span>').join('')
+    +(CE?'<span class="sep" aria-hidden="true"></span>'+CE.items.map(it=>'<span class="ball lg g'+it.group+'" title="Euro: '+GROUPS[it.group]+'">'+pad(it.x)+'</span>').join(''):'')+'</div>'
     +'<p><strong>Układ: '+compText(C.comp)+'.</strong>'+(CE?' Liczby Euro: '+compText(CE.comp)+'.':'')+'</p></div>';
   const row=(it,euro)=>'<tr><th scope="row"><span class="ball sm g'+it.group+'">'+pad(it.x)+'</span>'+(euro?' <span class="hint">Euro</span>':'')+'</th><td>'+GROUPS[it.group]+'</td><td class="num">'+it.rank+'. z '+(euro?g.m:g.n)+'</td><td class="num">'+fmt.format(it.cnt)+'×</td><td class="num">'+it.gap+'</td><td>'+(it.tags.length?it.tags.map(t=>'<span class="tag">'+t+'</span>').join(''):'<span class="hint">—</span>')+'</td></tr>';
   h+='<div class="card"><h3>Każda liczba z tego losowania</h3><div class="tbl-wrap"><table><thead><tr><th>Liczba</th><th>Grupa</th><th class="num">Miejsce</th><th class="num">Padła wcześniej</th><th class="num">Przerwa</th><th>Cechy</th></tr></thead><tbody>'
     +C.items.map(it=>row(it,false)).join('')+(CE?CE.items.map(it=>row(it,true)).join(''):'')+'</tbody></table></div>'
-    +'<p class="hint">Miejsce to pozycja w rankingu częstości przed tym losowaniem. Przerwa to liczba losowań od poprzedniego wypadnięcia. „Zaległa” oznacza przerwę co najmniej dwa razy dłuższą od przeciętnej ('+dec(g.n/g.k,1)+').</p></div>';
-  const en=engine(S.game), m=en.main;
+    +'<p class="hint">Miejsce to pozycja w rankingu częstości przed tym losowaniem. Przerwa to liczba losowań od poprzedniego wypadnięcia. „Zaległa” to przerwa co najmniej dwa razy dłuższa od przeciętnej ('+dec(g.n/g.k,1)+').</p></div>';
+  const m=engine(S.game).main;
   const keys=Object.keys(m.comp).sort((a,b)=>m.comp[b]-m.comp[a]).slice(0,8);
   h+='<div class="card"><h3>Najczęstsze układy grup we wszystkich losowaniach</h3><div class="tbl-wrap"><table><thead><tr><th>Układ</th><th class="num">Ile razy</th><th class="num">Udział</th><th class="num">Oczekiwany udział</th></tr></thead><tbody>'
     +keys.map(k=>'<tr><th scope="row">'+compText(k)+(k===C.comp?' <span class="tag ok">to losowanie</span>':'')+'</th><td class="num">'+fmt.format(m.comp[k])+'</td><td class="num">'+dec(m.comp[k]/m.compN*100,1)+'%</td><td class="num">'+dec(compProb(g.n,g.k,m.gs,k)*100,1)+'%</td></tr>').join('')
-    +'</tbody></table></div><p class="hint">Liczone dla '+fmt.format(m.compN)+' losowań, każde względem historii sprzed niego. Oczekiwany udział to wynik, jakiego można się spodziewać przy równych szansach liczb. Strategia „Schemat grup” w generatorze buduje zakład według najczęstszego układu.</p></div>';
+    +'</tbody></table></div><p class="hint">Liczone dla '+fmt.format(m.compN)+' losowań, każde względem historii sprzed niego. Oczekiwany udział to wynik przy równych szansach liczb.</p></div>';
   $('anaOut').innerHTML=h;
 }
-
 function recentHTML(g,draws,sel){
   const n=draws.length; let h='<div class="card"><h3>10 ostatnich losowań</h3><p class="hint" style="margin-top:0">Kliknij losowanie, żeby zobaczyć jego analizę.</p><div class="recent">';
   for(let i=n-1;i>=Math.max(1,n-10);i--){
@@ -896,68 +1244,78 @@ function recentHTML(g,draws,sel){
   return h+'</div></div>';
 }
 
-/* ---------- dzień tygodnia ---------- */
-function renderWd(){
-  const g=G(), all=D(), W=parseInt($('wdWin').value,10)||0, draws=W?all.slice(-W):all;
-  const per=new Array(7).fill(0); draws.forEach(d=>{ const w=wdOf(d.date); if(w>=0) per[w]++; });
-  const nd=nextDrawDate(all,new Date());
-  let sel=S.wd[S.game]; if(sel==null||!per[sel]) sel=(nd.wd>=0&&per[nd.wd])?nd.wd:per.indexOf(Math.max.apply(null,per));
-  S.wd[S.game]=sel;
-  const order=[1,2,3,4,5,6,0];
-  $('wdSel').innerHTML=order.filter(w=>per[w]>0).map(w=>'<option value="'+w+'"'+(w===sel?' selected':'')+'>'+WD[w]+' ('+fmt.format(per[w])+' losowań)'+(w===nd.wd?' – najbliższe losowanie':'')+'</option>').join('');
-  const wc=weekdayCounts(draws,sel,'nums',g.n), st=computeStats(draws,g);
+/* ---------- kalendarz ---------- */
+function renderCal(){
+  const g=G(), all=D(), W=intVal('calWin',0,0), draws=W?all.slice(-W):all;
+  let dim=$('calDim').value; if(dim==='hr'&&!g.live){ dim='wd'; $('calDim').value='wd'; }
+  const per={}; draws.forEach(d=>{ const v=calKey(dim,ctxOf(d)); if(v>=0&&!(dim!=='wd'&&dim!=='hr'&&v===0)) per[v]=(per[v]||0)+1; });
+  const nc=nextCtx(g,all,new Date()), nv=calKey(dim,nc);
+  const st=S.cal[S.game]||(S.cal[S.game]={});
+  let sel=st[dim]; if(sel==null||!per[sel]) sel=per[nv]?nv:+Object.keys(per).sort((a,b)=>per[b]-per[a])[0];
+  st[dim]=sel;
+  const vals=Object.keys(per).map(Number).sort((a,b)=>dim==='wd'?((a+6)%7)-((b+6)%7):a-b);
+  $('calVal').innerHTML=vals.map(v=>'<option value="'+v+'"'+(v===sel?' selected':'')+'>'+calLabel(dim,v)+' ('+fmt.format(per[v])+' losowań)'+(v===nv?(g.live?' – teraz':' – najbliższe losowanie'):'')+'</option>').join('');
+  const wc=calCounts(draws,dim,sel,'nums',g.n), stt=computeStats(draws,g);
   const P=pickOf(g), T=thrOf(P);
-  const ord=rankOrder(g.n,wc.cnt,st.cnt), top=ord.slice(0,P).sort((a,b)=>a-b);
-  let etop=[], wce=null, eord=null;
-  if(g.e){ wce=weekdayCounts(draws,sel,'extra',g.m); eord=rankOrder(g.m,wce.cnt,st.ecnt); etop=eord.slice(0,g.e).sort((a,b)=>a-b); }
+  const ord=rankOrder(g.n,wc.cnt,stt.cnt), top=ord.slice(0,P).sort((a,b)=>a-b);
+  let etop=[], wce=null;
+  if(g.e){ wce=calCounts(draws,dim,sel,'extra',g.m); etop=rankOrder(g.m,wce.cnt,stt.ecnt).slice(0,g.e).sort((a,b)=>a-b); }
   const set=new Set(top); let c3=0,best=0;
-  draws.forEach(d=>{ if(wdOf(d.date)!==sel) return; let h=0; d.nums.forEach(x=>{ if(set.has(x)) h++; }); if(h>=T) c3++; if(h>best) best=h; });
+  draws.forEach(d=>{ if(calKey(dim,ctxOf(d))!==sel) return; let h=0; d.nums.forEach(x=>{ if(set.has(x)) h++; }); if(h>=T) c3++; if(h>best) best=h; });
   const exp=wc.tot*g.k/g.n;
-  let h='<div class="card"><h2>Najczęstszy zestaw: '+WDA[sel]+'</h2>'
-    +'<div class="balls big-balls" style="margin:.7rem 0">'+ballsHTML(top)+(etop.length?'<span class="sep" aria-hidden="true"></span>'+ballsHTML(etop,'euro'):'')+'</div>'
-    +'<div class="kv"><span>Losowań '+WDP[sel]+': <b>'+fmt.format(wc.tot)+'</b></span><span>Co najmniej '+T+' z tych liczb padły: <b>'+fmt.format(c3)+'×</b></span><span>Najwięcej naraz: <b>'+best+'</b></span></div>'
-    +'<p class="hint">Każda liczba z losowania jest liczbą wygrywającą, więc liczę wszystkie losowania z tego dnia. Pliki z wynikami nie mówią, czy ktoś trafił główną wygraną.</p></div>';
-  h+='<div class="card"><h3>Ranking liczb '+WDP[sel]+'</h3><div class="tbl-wrap"><table><thead><tr><th>Miejsce</th><th>Liczba</th><th class="num">Ile razy</th><th class="num">Na tle średniej</th><th class="num">Miejsce ogólnie</th></tr></thead><tbody>';
-  const genPos=new Array(g.n+1); rankOrder(g.n,st.cnt,null).forEach((x,i)=>{ genPos[x]=i+1; });
-  ord.slice(0,Math.min(15,g.n)).forEach((x,i)=>{ const r=exp?(wc.cnt[x]/exp-1)*100:0; h+='<tr><td class="num" style="text-align:left">'+(i+1)+'.</td><td><span class="ball sm">'+pad(x)+'</span></td><td class="num">'+fmt.format(wc.cnt[x])+'</td><td class="num">'+(r>=0?'+':'')+dec(r,1)+'%</td><td class="num">'+genPos[x]+'.</td></tr>'; });
-  h+='</tbody></table></div><p class="hint">Średnio każda liczba pada '+dec(exp,1)+' razy '+WDP[sel]+' w wybranym zakresie.</p></div>';
-  h+='<div class="card"><h3>Wszystkie liczby '+WDP[sel]+'</h3><div id="wdHeat" class="heat"></div>'+(g.e?'<h3>Liczby Euro</h3><div id="wdHeatE" class="heat"></div>':'')+'</div>';
-  $('wdOut').innerHTML=h;
-  heat($('wdHeat'),g.n,g.cols,wc.cnt,null,wc.tot,g.k,'freq');
-  if(g.e) heat($('wdHeatE'),g.m,6,wce.cnt,null,wce.tot,g.e,'freq');
+  let h='<div class="card"><div class="eyebrow">Najczęstszy zestaw '+calIn(dim,sel)+'</div>'
+    +'<div class="balls" style="margin:.7rem 0">'+ballsHTML(top,P>8?'':'lg')+(etop.length?'<span class="sep" aria-hidden="true"></span>'+ballsHTML(etop,'lg euro'):'')+'</div>'
+    +'<div class="kv"><span>Losowań: <b>'+fmt.format(wc.tot)+'</b></span><span>Co najmniej '+T+' z tych liczb padły: <b>'+fmt.format(c3)+'×</b></span><span>Najwięcej naraz: <b>'+best+'</b></span></div></div>';
+  const genPos=new Array(g.n+1); rankOrder(g.n,stt.cnt,null).forEach((x,i)=>{ genPos[x]=i+1; });
+  h+='<div class="card"><h3>Ranking liczb '+calIn(dim,sel)+'</h3><div class="tbl-wrap"><table><thead><tr><th>Miejsce</th><th>Liczba</th><th class="num">Ile razy</th><th class="num">Na tle średniej</th><th class="num">Miejsce ogólnie</th></tr></thead><tbody>';
+  ord.slice(0,Math.min(20,g.n)).forEach((x,i)=>{ const r=exp?(wc.cnt[x]/exp-1)*100:0; h+='<tr><td class="num" style="text-align:left">'+(i+1)+'.</td><td><span class="ball sm">'+pad(x)+'</span></td><td class="num">'+fmt.format(wc.cnt[x])+'</td><td class="num">'+(r>=0?'+':'')+dec(r,1)+'%</td><td class="num">'+genPos[x]+'.</td></tr>'; });
+  h+='</tbody></table></div><p class="hint">Średnio każda liczba pada '+dec(exp,1)+' razy '+calIn(dim,sel)+' w wybranym zakresie.</p></div>';
+  h+='<div class="card"><h3>Wszystkie liczby '+calIn(dim,sel)+'</h3><div id="calHeat" class="heat"></div>'+(g.e?'<h3>Liczby Euro</h3><div id="calHeatE" class="heat"></div>':'')+'</div>';
+  h+='<div class="card"><h3>Pogoda</h3><p class="hint" style="margin:0">Losowania odbywają się w studiu, a pliki z wynikami nie zawierają danych o pogodzie, więc aplikacja jej nie sprawdza. Godzina losowania jest dostępna tylko w Keno, dlatego podział według godzin pojawia się tylko tam.</p></div>';
+  $('calOut').innerHTML=h;
+  heat($('calHeat'),g.n,g.cols,wc.cnt,null,wc.tot,g.k,'freq');
+  if(g.e) heat($('calHeatE'),g.m,6,wce.cnt,null,wce.tot,g.e,'freq');
 }
 
 /* ---------- model ---------- */
 function renderModel(){
-  const g=G(), en=engine(S.game), m=en.main, nd=en.next;
+  const g=G(), en=engine(S.game), m=en.main, nc=en.next, draws=D();
   const P=m.P, T=m.T;
   const ord=rankOrder(g.n,m.probs,null), top=ord.slice(0,P).sort((a,b)=>a-b);
   const etop=g.e?rankOrder(g.m,en.extra.probs,null).slice(0,g.e).sort((a,b)=>a-b):[];
   const base=g.k/g.n;
-  let h='<div class="card"><h2>Typ modelu na '+(!g.live&&nd.iso?WD[nd.wd]+' '+plDate(nd.iso):'najbliższe losowanie')+'</h2>'
-    +'<div class="balls big-balls" style="margin:.7rem 0">'+ballsHTML(top)+(etop.length?'<span class="sep" aria-hidden="true"></span>'+ballsHTML(etop,'euro'):'')+'</div>'
-    +'<p class="hint">Model przeszedł przez '+fmt.format(D().length)+' losowań od najstarszego. Przy każdym najpierw wskazał liczby, znając tylko przeszłość, a potem poprawił swoje wagi na prawdziwym wyniku. Uczy się od nowa przy każdym otwarciu, więc każde nowe losowanie zmienia jego ocenę.</p></div>';
+  let h='<div class="card"><div class="eyebrow">Typ modelu na '+(!g.live&&nc.iso?WD[nc.wd]+' '+plDate(nc.iso):'najbliższe losowanie')+'</div>'
+    +'<div class="balls" style="margin:.7rem 0">'+ballsHTML(top,P>8?'':'lg')+(etop.length?'<span class="sep" aria-hidden="true"></span>'+ballsHTML(etop,'lg euro'):'')+'</div>'
+    +'<p class="hint">Model przeszedł przez '+fmt.format(draws.length)+' losowań od najstarszego. Przy każdym najpierw wskazał liczby, znając tylko przeszłość, a potem poprawił swoje wagi na prawdziwym wyniku. Sprawdza '+FEAT.length+' cech każdej liczby i uczy się od nowa przy każdym otwarciu.</p></div>';
+  if(m.log.length){
+    h+='<div class="card"><h3>Ostatnie typy modelu i wyniki</h3><p class="hint" style="margin-top:0">Złote kule to liczby, które naprawdę padły.</p><div class="recent">';
+    m.log.slice().reverse().forEach(r=>{
+      const d=draws[r.t], set=new Set(d.nums);
+      h+='<div class="recent-row" style="display:grid;grid-template-columns:8rem minmax(0,1fr);gap:4px 12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:.55rem .85rem"><span class="when"><b>'+whenOf(d)+'</b>'+r.hits+' z '+r.bet.length+' trafień</span><span class="balls">'+r.bet.map(x=>'<span class="ball sm '+(set.has(x)?'hit':'miss')+'">'+pad(x)+'</span>').join('')+'</span></div>';
+    });
+    const avg=m.log.reduce((s,r)=>s+r.hits,0)/m.log.length;
+    h+='</div><p class="hint">Średnio '+dec(avg,2)+' trafień na zakład. Przy losowym wyborze średnia to '+dec(P*g.k/g.n,2)+'.</p></div>';
+  }
   const maxP=m.probs[ord[0]];
-  h+='<div class="card"><h3>Ocena każdej liczby</h3><div class="tbl-wrap"><table><thead><tr><th>Liczba</th><th class="num">Ocena modelu</th><th style="width:40%">Na tle średniej ('+dec(base*100,2)+'%)</th><th>Najmocniejszy powód</th></tr></thead><tbody>';
-  ord.slice(0,Math.min(15,g.n)).forEach(x=>{
+  h+='<div class="card"><h3>Ocena każdej liczby</h3><div class="tbl-wrap"><table><thead><tr><th>Liczba</th><th class="num">Ocena</th><th style="width:38%">Na tle średniej ('+dec(base*100,2)+'%)</th><th>Najmocniejszy powód</th></tr></thead><tbody>';
+  ord.slice(0,Math.min(20,g.n)).forEach(x=>{
     const p=m.probs[x], wdt=clampN(p/(maxP*1.05)*100,0,100), mark=clampN(base/(maxP*1.05)*100,0,100);
     const c=m.contrib[x]; let bj=0; for(let j=1;j<c.length;j++) if(c[j]>c[bj]) bj=j;
     h+='<tr><td><span class="ball sm">'+pad(x)+'</span></td><td class="num">'+dec(p*100,2)+'%</td><td><div class="bar" aria-hidden="true"><span style="width:'+wdt.toFixed(1)+'%"></span><i style="left:'+mark.toFixed(1)+'%"></i></div></td><td>'+(c[bj]>0?FEAT[bj].label:'—')+'</td></tr>';
   });
-  h+='</tbody></table></div><p class="hint">Kreska na pasku to średnia szansa jednej liczby. Ocena modelu to jego szacunek, że liczba padnie w najbliższym losowaniu.</p></div>';
+  h+='</tbody></table></div><p class="hint">Kreska na pasku to średnia szansa jednej liczby.</p></div>';
   const wi=FEAT.map((f,j)=>({f:f,w:m.w[j]})).sort((a,b)=>Math.abs(b.w)-Math.abs(a.w));
   const mw=Math.max.apply(null,wi.map(x=>Math.abs(x.w)))||1;
-  h+='<div class="card"><h3>Czego model się nauczył</h3><p class="hint">Model sprawdza '+FEAT.length+' cech każdej liczby. Waga dodatnia znaczy, że cecha podnosi ocenę liczby, ujemna, że ją obniża.</p><div class="tbl-wrap"><table><thead><tr><th>Cecha</th><th class="num">Waga</th><th style="width:35%">Siła</th><th>Wpływ</th></tr></thead><tbody>'
+  h+='<div class="card"><h3>Czego model się nauczył</h3><p class="hint" style="margin-top:0">Waga dodatnia podnosi ocenę liczby, ujemna ją obniża, a waga bliska zera znaczy, że cecha nie pomagała w przewidywaniu.</p><div class="tbl-wrap"><table><thead><tr><th>Cecha</th><th class="num">Waga</th><th style="width:32%">Siła</th><th>Wpływ</th></tr></thead><tbody>'
     +wi.map(x=>'<tr><th scope="row">'+x.f.label+'</th><td class="num">'+(x.w>=0?'+':'')+dec(x.w,3)+'</td><td><div class="bar" aria-hidden="true"><span style="width:'+(Math.abs(x.w)/mw*100).toFixed(0)+'%"></span></div></td><td>'+(Math.abs(x.w)<0.005?'brak':(x.w>0?'podnosi':'obniża'))+'</td></tr>').join('')
     +'</tbody></table></div></div>';
   const e=m.ev.model, eh=m.ev.hot, bets=m.tested*m.betsPer, expH=P*g.k/g.n;
   const p3=pAtLeast(T,g.n,g.k,P);
-  const gain=m.lossC?(1-m.lossM/m.lossB)*100:0;
-  h+='<div class="card"><h3>Skuteczność na ostatnich '+fmt.format(m.tested)+' losowaniach</h3><div class="tbl-wrap"><table><thead><tr><th>Wybór</th><th class="num">Śr. trafień na zakład</th><th class="num">'+T+'+ trafień</th><th class="num">Najwięcej</th></tr></thead><tbody>'
-    +'<tr><th scope="row">Model uczący się</th><td class="num">'+dec(e.hits/bets,3)+'</td><td class="num">'+fmt.format(e.ge3)+' ('+dec(e.ge3/bets*100,2)+'%)</td><td class="num">'+e.best+'</td></tr>'
+  h+='<div class="card"><h3>Skuteczność na ostatnich '+fmt.format(m.tested)+' losowaniach</h3><div class="tbl-wrap"><table><thead><tr><th>Wybór</th><th class="num">Śr. trafień</th><th class="num">'+T+'+ trafień</th><th class="num">Najwięcej</th></tr></thead><tbody>'
+    +'<tr><th scope="row">Model</th><td class="num">'+dec(e.hits/bets,3)+'</td><td class="num">'+fmt.format(e.ge3)+' ('+dec(e.ge3/bets*100,2)+'%)</td><td class="num">'+e.best+'</td></tr>'
     +'<tr><th scope="row">Najczęściej losowane</th><td class="num">'+dec(eh.hits/bets,3)+'</td><td class="num">'+fmt.format(eh.ge3)+' ('+dec(eh.ge3/bets*100,2)+'%)</td><td class="num">'+eh.best+'</td></tr>'
     +'<tr><th scope="row">Losowy wybór (średnio)</th><td class="num">'+dec(expH,3)+'</td><td class="num">'+dec(p3*100,2)+'%</td><td class="num">—</td></tr>'
-    +'</tbody></table></div><p class="hint">Zmiana trafności prognoz modelu względem równych szans: '+(gain>=0?'+':'')+dec(gain,3)+'%. Więcej porównań jest w zakładce „Test strategii”.</p></div>';
+    +'</tbody></table></div><p class="hint">Więcej porównań jest w zakładce „Test strategii”.</p></div>';
   $('modelOut').innerHTML=h;
 }
 
@@ -978,12 +1336,12 @@ function listCard(title,rows,note){
   return '<div class="card"><h3>'+title+'</h3>'+rows.map(r=>'<div class="li"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('')+(note?'<p class="hint" style="margin-bottom:0">'+note+'</p>':'')+'</div>';
 }
 function renderStats(){
-  const g=G(), all=D(), W=parseInt($('win').value,10)||0, draws=W?all.slice(-W):all;
+  const g=G(), all=D(), W=intVal('win',0,0), draws=W?all.slice(-W):all;
   const st=computeStats(draws,g), metric=$('metric').value, N=g.n, k=g.k;
   heat($('heat'),N,g.cols,st.cnt,st.gap,st.n,k,metric);
   if(g.e) heat($('heatExtra'),g.m,6,st.ecnt,st.egap,st.n,g.e,metric);
   $('heatLegend').textContent=metric==='freq'
-    ? 'Liczba w komórce to ile razy padła w wybranym zakresie ('+fmt.format(st.n)+' losowań). Średnio każda liczba pada '+dec(st.exp,1)+' razy. Czerwień: częściej niż średnio, niebieski: rzadziej.'
+    ? 'Liczba w komórce to ile razy padła w wybranym zakresie ('+fmt.format(st.n)+' losowań). Średnio każda liczba pada '+dec(st.exp,1)+' razy. Czerwony: częściej niż średnio, niebieski: rzadziej.'
     : 'Liczba w komórce to ile losowań minęło od jej ostatniego wystąpienia. Średnio liczba pada raz na '+dec(N/k,1)+' losowań.';
   const idx=[]; for(let i=1;i<=N;i++) idx.push(i);
   const hot=idx.slice().sort((a,b)=>st.cnt[b]-st.cnt[a]||a-b).slice(0,6);
@@ -1010,26 +1368,24 @@ function renderStats(){
   if(st.exp<5) chiTxt='Za mało losowań, żeby ocenić równomierność.';
   else if(st.p>0.05) chiTxt='Rozkład nie odbiega od równomiernego.';
   else chiTxt='Test pokazuje odchylenie od równomiernego rozkładu. Warto sprawdzić, czy dane są kompletne.';
-  $('chiBox').innerHTML='<h3>Czy liczby wypadają równo?</h3><p class="mono">χ² = '+dec(st.chi,1)+', stopnie swobody '+(N-1)+', p = '+dec(st.p,3)+'</p><p>'+chiTxt+'</p>';
+  $('chiBox').innerHTML='<h3>Czy liczby wypadają równo?</h3><p class="mono">χ² = '+dec(st.chi,1)+', stopnie swobody '+(N-1)+', p = '+dec(st.p,3)+'</p><p style="margin-bottom:0">'+chiTxt+'</p>';
   let rows='';
   for(let j=0;j<=k;j++){ const O=Math.ceil(N/2), pe=comb(O,j)*comb(N-O,k-j)/comb(N,k), po=st.n?st.oddDist[j]/st.n:0; rows+='<tr><th scope="row">'+j+' nieparzyst'+(j===1?'a':'ych')+'</th><td class="num">'+dec(po*100,1)+'%</td><td class="num">'+dec(pe*100,1)+'%</td></tr>'; }
   const tMean=k*(N+1)/2, tSd=Math.sqrt(k*(N+1)*(N-k)/12);
-  $('profileBox').innerHTML='<h3>Profil typowego losowania</h3><div class="tbl-wrap"><table><thead><tr><th>Układ liczb</th><th class="num">W historii</th><th class="num">Oczekiwane</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="hint">Suma liczb w losowaniu: średnio '+dec(st.sumMean,1)+' (oczekiwane '+dec(tMean,1)+'), odchylenie standardowe '+dec(st.sumSd,1)+' (oczekiwane '+dec(tSd,1)+').</p>';
+  $('profileBox').innerHTML='<h3>Profil typowego losowania</h3><div class="tbl-wrap"><table><thead><tr><th>Układ liczb</th><th class="num">W historii</th><th class="num">Oczekiwane</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="hint" style="margin-bottom:0">Suma liczb w losowaniu: średnio '+dec(st.sumMean,1)+' (oczekiwane '+dec(tMean,1)+'), odchylenie standardowe '+dec(st.sumSd,1)+' (oczekiwane '+dec(tSd,1)+').</p>';
 }
 
 /* ---------- test strategii ---------- */
 function renderBt(run){
   const g=G(), draws=D(), out=$('btOut');
-  if(draws.length<80){ out.innerHTML='<p class="warn">Za mało losowań do testu.</p>'; return; }
+  if(draws.length<80){ out.innerHTML='<div class="card"><p class="warn" style="margin:0">Za mało losowań do testu.</p></div>'; return; }
   if(!run&&!S.btDone){ out.innerHTML='<p class="hint">Kliknij „Uruchom test”.</p>'; return; }
-  const tn=clampN(parseInt($('btN').value,10)||500,20,Math.min(draws.length-40,5000));
-  const bp=clampN(parseInt($('btBets').value,10)||1,1,g.maxBets);
+  const tn=clampN(intVal('btN',500,20),20,draws.length-40), bp=clampN(intVal('btBets',1,1),1,100);
   $('btN').value=tn; $('btBets').value=bp;
   out.innerHTML='<p class="hint">Liczę…</p>';
   setTimeout(function(){
-    const nd=nextDrawDate(draws,new Date());
     const P=pickOf(g), T=thrOf(P);
-    const r=learn(draws,g.n,g.k,'nums',{evalN:tn,bets:bp,nextWd:nd.wd,pick:P});
+    const r=learn(draws,g.n,g.k,'nums',{evalN:tn,bets:bp,next:nextCtx(g,draws,new Date()),pick:P});
     S.btDone=true;
     const bets=r.tested*bp, N=g.n, k=g.k, p=k/N, exp=P*p, se=Math.sqrt(P*p*(1-p)*(N-P)/(N-1)/bets);
     const p3=pAtLeast(T,N,k,P);
@@ -1041,32 +1397,38 @@ function renderBt(run){
     });
     rows+='<tr><th scope="row">Losowy wybór (średnio)</th><td class="num">'+dec(exp,3)+'</td><td class="num">'+dec(p3*100,2)+'%</td><td class="num">—</td><td class="num">0,0</td><td></td></tr>';
     const zb=(bestAvg-exp)/se;
-    out.innerHTML='<p class="hint">Przetestowano '+fmt.format(r.tested)+' losowań po '+bp+' '+plZak(bp)+(g.pickMax?' ('+P+' liczb w zakładzie)':'')+' na strategię ('+fmt.format(bets)+' zakładów każda).</p>'
+    out.innerHTML='<div class="card"><p class="hint" style="margin-top:0">Przetestowano '+fmt.format(r.tested)+' losowań po '+bp+' '+plZak(bp)+(g.pickMax?' ('+P+' liczb w zakładzie)':'')+' na strategię ('+fmt.format(bets)+' zakładów każda).</p>'
       +'<div class="tbl-wrap"><table><thead><tr><th>Strategia</th><th class="num">Śr. trafień</th><th class="num">'+T+'+ trafień</th><th class="num">Najwięcej</th><th class="num">Różnica od losu</th><th>Ocena</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
       +'<p class="hint">Kreska pod średnią to wynik losowego wyboru. Różnica od losu jest podana w błędach standardowych, a „odchylenie” pojawia się od 2,5.</p>'
-      +'<p><strong>Najlepiej w tym okresie: '+LABELS[best]+'</strong>, średnio '+dec(bestAvg,3)+' trafienia na zakład wobec '+dec(exp,3)+' przy losowym wyborze ('+(zb>=0?'+':'')+dec(zb,1)+' błędu standardowego).</p>';
+      +'<p style="margin-bottom:0"><strong>Najlepiej w tym okresie: '+LABELS[best]+'</strong>, średnio '+dec(bestAvg,3)+' trafienia na zakład wobec '+dec(exp,3)+' przy losowym wyborze ('+(zb>=0?'+':'')+dec(zb,1)+' błędu standardowego).</p></div>';
   },30);
 }
 
 /* ---------- start ---------- */
 buildGameTabs();
 tabKeys($('toolTabs'));
-['gen','ana','wd','model','stats','bt'].forEach(t=>$('tab-'+t).addEventListener('click',()=>showTab(t)));
+Object.keys(OUT).forEach(t=>$('tab-'+t).addEventListener('click',()=>showTab(t)));
 $('genBtn').addEventListener('click',renderTab);
 $('strategy').addEventListener('change',renderTab);
-$('genWin').addEventListener('change',renderTab);
-$('copyBtn').addEventListener('click',copyCoupons);
+['nCoupons','nBets','genWin'].forEach(id=>$(id).addEventListener('change',renderTab));
+$('copyBtn').addEventListener('click',()=>copyText(couponsText(),'copyMsg','copyBox','copyArea'));
 $('metric').addEventListener('change',renderTab);
 $('win').addEventListener('change',renderTab);
-$('wdSel').addEventListener('change',function(){ S.wd[S.game]=parseInt(this.value,10); renderTab(); });
-$('wdWin').addEventListener('change',renderTab);
+$('calDim').addEventListener('change',renderTab);
+$('calVal').addEventListener('change',function(){ const st=S.cal[S.game]||(S.cal[S.game]={}); st[$('calDim').value]=parseInt(this.value,10); renderTab(); });
+$('calWin').addEventListener('change',renderTab);
 $('btRun').addEventListener('click',()=>{ if(D().length) renderBt(true); else renderTab(); });
 $('anaPrev').addEventListener('click',()=>{ S.anaIdx[S.game]=(S.anaIdx[S.game]||1)-1; renderTab(); });
 $('anaNext').addEventListener('click',()=>{ S.anaIdx[S.game]=(S.anaIdx[S.game]||0)+1; renderTab(); });
 $('anaLast').addEventListener('click',()=>{ S.anaIdx[S.game]=null; renderTab(); });
-$('anaOut').addEventListener('click',function(e){ const b=e.target&&e.target.closest?e.target.closest('button[data-idx]'):null; if(!b) return; S.anaIdx[S.game]=parseInt(b.getAttribute('data-idx'),10); renderTab(); });
-$('pickSel').addEventListener('change',function(){ S.pick[S.game]=parseInt(this.value,10); S.btDone=false; renderTab(); });
 $('anaDate').addEventListener('change',function(){ if(!this.value||!D().length) return; S.anaIdx[S.game]=findIdx(D(),this.value); renderTab(); });
+$('anaOut').addEventListener('click',function(e){ const b=e.target&&e.target.closest?e.target.closest('button[data-idx]'):null; if(!b) return; S.anaIdx[S.game]=parseInt(b.getAttribute('data-idx'),10); renderTab(); });
+$('pickSel').addEventListener('change',function(){ S.pick[S.game]=parseInt(this.value,10); S.btDone=false; delete S.sel[S.game]; $('sysOut').dataset.done=''; renderTab(); });
+$('picker').addEventListener('click',function(e){ const b=e.target&&e.target.closest?e.target.closest('button[data-n]'):null; if(!b) return; const g=G(), s=selOf(g), x=parseInt(b.getAttribute('data-n'),10); if(s.has(x)) s.delete(x); else s.add(x); renderPicker(); });
+$('sysAuto').addEventListener('click',function(){ const g=G(); if(!D().length) return; const n=clampN(intVal('sysTop',10,2),2,g.n); S.sel[g.key]=new Set(rankOrder(g.n,engine(g.key).main.probs,null).slice(0,n)); renderPicker(); });
+$('sysClear').addEventListener('click',function(){ if(!D().length) return; S.sel[S.game]=new Set(); renderPicker(); });
+$('sysType').addEventListener('change',function(){ S.sysType[S.game]=this.value; });
+$('sysRun').addEventListener('click',function(){ if(D().length) runSys(); });
 setGame('lotto');
 })();
 </script>
